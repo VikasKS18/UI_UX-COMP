@@ -30,29 +30,31 @@ function StoryPage({ activeChapter, onChapterChange }) {
     const step6 = document.getElementById('step-6-anchor');
     if (!step2 || !step3 || !step4 || !step5 || !step6) return undefined;
 
-    const handleScroll = () => {
-      const step6Rect = step6.getBoundingClientRect();
-      const step5Rect = step5.getBoundingClientRect();
-      const step4Rect = step4.getBoundingClientRect();
-      const step3Rect = step3.getBoundingClientRect();
-      const step2Rect = step2.getBoundingClientRect();
-
-      if (step6Rect.top <= window.innerHeight * 0.45) {
+    let scrollRafId = null;
+    const evaluateChapter = () => {
+      scrollRafId = null;
+      const triggerY = window.innerHeight * 0.45;
+      if (step6.getBoundingClientRect().top <= triggerY) {
         onChapterChange('06');
-      } else if (step5Rect.top <= window.innerHeight * 0.45) {
+      } else if (step5.getBoundingClientRect().top <= triggerY) {
         onChapterChange('05');
-      } else if (step4Rect.top <= window.innerHeight * 0.45) {
+      } else if (step4.getBoundingClientRect().top <= triggerY) {
         onChapterChange('04');
-      } else if (step3Rect.top <= window.innerHeight * 0.45) {
+      } else if (step3.getBoundingClientRect().top <= triggerY) {
         onChapterChange('03');
-      } else if (step2Rect.top <= window.innerHeight * 0.45) {
+      } else if (step2.getBoundingClientRect().top <= triggerY) {
         onChapterChange('02');
       } else {
         onChapterChange('01');
       }
     };
 
-    handleScroll();
+    const handleScroll = () => {
+      if (scrollRafId !== null) return;
+      scrollRafId = window.requestAnimationFrame(evaluateChapter);
+    };
+
+    evaluateChapter();
     window.addEventListener('scroll', handleScroll, { passive: true });
 
     const syncTimer = window.setTimeout(() => {
@@ -73,6 +75,7 @@ function StoryPage({ activeChapter, onChapterChange }) {
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleRefresh);
+      if (scrollRafId !== null) window.cancelAnimationFrame(scrollRafId);
       window.clearTimeout(syncTimer);
       window.clearTimeout(resizeTimer);
     };

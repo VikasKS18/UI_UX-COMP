@@ -352,7 +352,7 @@ export function Step3History({ isActiveChapter = false, resetSignal = 0 }) {
 
     const resize = () => {
       const rect = section.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = tier === 'mobile' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.floor(width * dpr);

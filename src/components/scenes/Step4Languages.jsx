@@ -278,9 +278,30 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
       isSilver: i % 3 === 0,
     }));
 
+    let cachedSpineOrigin = { ox: 0, oy: 0 };
+
+    const updateSpineOrigin = () => {
+      const spine = bookSpineRef.current;
+      if (spine && section) {
+        const sRect = section.getBoundingClientRect();
+        const bRect = spine.getBoundingClientRect();
+        if (bRect.width > 0) {
+          cachedSpineOrigin = {
+            ox: bRect.left - sRect.left + bRect.width * 0.5,
+            oy: bRect.top - sRect.top + bRect.height * 0.45,
+          };
+          return;
+        }
+      }
+      cachedSpineOrigin = {
+        ox: tier === 'mobile' ? width * 0.5 : width * 0.63,
+        oy: height * 0.52,
+      };
+    };
+
     const resize = () => {
       const rect = section.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = tier === 'mobile' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.floor(width * dpr);
@@ -288,24 +309,7 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const getSpineOrigin = () => {
-      const spine = bookSpineRef.current;
-      if (spine && section) {
-        const sRect = section.getBoundingClientRect();
-        const bRect = spine.getBoundingClientRect();
-        if (bRect.width > 0) {
-          return {
-            ox: bRect.left - sRect.left + bRect.width * 0.5,
-            oy: bRect.top - sRect.top + bRect.height * 0.45,
-          };
-        }
-      }
-      return {
-        ox: tier === 'mobile' ? width * 0.5 : width * 0.63,
-        oy: height * 0.52,
-      };
+      updateSpineOrigin();
     };
 
     const render = (now) => {
@@ -335,7 +339,7 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
 
       // 2. Glowing multilingual letters rising from the dictionary pages
       if (silenceFade > 0.03) {
-        const { ox, oy } = getSpineOrigin();
+        const { ox, oy } = cachedSpineOrigin;
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -548,6 +552,24 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
 
       const setupScroll = (scrollLen) => {
         resetAllLanguages();
+        const rightCover = section.querySelector('.dict-right-wing');
+        const bookContainer = section.querySelector('.dictionary-book');
+        const turningLeaf = section.querySelector('.dict-turning-leaf');
+        const bookGlow = section.querySelector('.dict-underglow');
+        const dictWrap = section.querySelector('.dictionary-stage');
+        const headingEl = section.querySelector('.lang-heading-wrap');
+        const b1 = section.querySelector('.lang-beat--1');
+        const b2 = section.querySelector('.lang-beat--2');
+        const b3 = section.querySelector('.lang-beat--3');
+        const b4 = section.querySelector('.lang-beat--4');
+        const finalEl = section.querySelector('.lang-final-statement');
+        const manWrap = section.querySelector('.lang-man-stage');
+        const manHead = section.querySelector('.lang-man-head');
+        const manReach = section.querySelector('.lang-man-reach-arm');
+        const manBrow = section.querySelector('.lang-man-brow-arm');
+        const manTorso = section.querySelector('.lang-man-torso');
+        const manRecall = section.querySelector('.lang-man-recall-echo');
+
         const st = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
@@ -577,7 +599,9 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
               else setStoryStage('lang-silence');
             }
 
-            // Progressively dissolve remaining words as visitor scrolls
+            // Progressively dissolve remaining words as visitor scrolls (GPU transform/opacity only)
+            const newlyVanished = [];
+            const newlyRestored = [];
             LANGUAGE_ENTRIES.forEach((entry) => {
               if (manuallyVanishedRef.current.has(entry.id)) return;
 
@@ -590,45 +614,54 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
                 if (!scrollVanishedRef.current.has(entry.id)) {
                   scrollVanishedRef.current.add(entry.id);
                   spawnWordParticles(entry.id, 1);
-                  setVanishedIds((prev) => (prev.includes(entry.id) ? prev : [...prev, entry.id]));
+                  newlyVanished.push(entry.id);
                 }
+                const remOp = Math.max(0, 1 - span);
                 if (floatEl) {
                   gsap.set(floatEl, {
-                    opacity: Math.max(0, 1 - span),
+                    opacity: remOp,
                     y: -span * 24,
-                    filter: `blur(${(span * 3.5).toFixed(1)}px)`,
+                    scale: 1 - span * 0.06,
                   });
                 }
                 if (pageEl) {
                   gsap.set(pageEl, {
-                    opacity: Math.max(0, 1 - span),
-                    filter: `blur(${(span * 2.5).toFixed(1)}px)`,
+                    opacity: remOp,
                   });
                 }
               } else {
                 if (scrollVanishedRef.current.has(entry.id)) {
                   scrollVanishedRef.current.delete(entry.id);
-                  setVanishedIds((prev) => prev.filter((id) => id !== entry.id));
+                  newlyRestored.push(entry.id);
                 }
                 const glowNear = p >= entry.dissolveAt - 0.07;
                 if (floatEl) {
                   floatEl.dataset.scrollGlow = glowNear ? 'true' : 'false';
-                  gsap.set(floatEl, { opacity: 1, y: 0, filter: 'blur(0px)' });
+                  gsap.set(floatEl, { opacity: 1, y: 0, scale: 1 });
                 }
                 if (pageEl) {
                   pageEl.dataset.scrollGlow = glowNear ? 'true' : 'false';
-                  gsap.set(pageEl, { opacity: 1, filter: 'blur(0px)' });
+                  gsap.set(pageEl, { opacity: 1 });
                 }
               }
             });
 
+            if (newlyVanished.length > 0 || newlyRestored.length > 0) {
+              setVanishedIds((prev) => {
+                let next = prev;
+                if (newlyRestored.length > 0) {
+                  next = next.filter((id) => !newlyRestored.includes(id));
+                }
+                if (newlyVanished.length > 0) {
+                  const missing = newlyVanished.filter((id) => !next.includes(id));
+                  if (missing.length > 0) next = [...next, ...missing];
+                }
+                return next;
+              });
+            }
+
             // Dictionary Book Slowly Closes in Stage 5 (0.80 -> 0.94)
             const closeFactor = p >= 0.8 ? Math.min(1, (p - 0.8) / 0.14) : 0;
-            const rightCover = section.querySelector('.dict-right-wing');
-            const bookContainer = section.querySelector('.dictionary-book');
-            const turningLeaf = section.querySelector('.dict-turning-leaf');
-            const bookGlow = section.querySelector('.dict-underglow');
-            const dictWrap = section.querySelector('.dictionary-stage');
 
             if (rightCover) {
               gsap.set(rightCover, {
@@ -650,14 +683,6 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
             if (dictWrap) {
               gsap.set(dictWrap, { opacity: 1 - closeFactor * 0.42 });
             }
-
-            // Editorial Copy Crossfades
-            const headingEl = section.querySelector('.lang-heading-wrap');
-            const b1 = section.querySelector('.lang-beat--1');
-            const b2 = section.querySelector('.lang-beat--2');
-            const b3 = section.querySelector('.lang-beat--3');
-            const b4 = section.querySelector('.lang-beat--4');
-            const finalEl = section.querySelector('.lang-final-statement');
 
             if (headingEl) {
               const ho = p < 0.78 ? 1 : Math.max(0, 1 - (p - 0.78) / 0.08);
@@ -694,22 +719,12 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
               gsap.set(finalEl, { opacity: of, y: (1 - of) * 16 });
             }
 
-            // Man sitting at a table trying to remember -> collapsing into deep frustration & defeat
-            const manWrap = section.querySelector('.lang-man-stage');
-            const manHead = section.querySelector('.lang-man-head');
-            const manReach = section.querySelector('.lang-man-reach-arm');
-            const manBrow = section.querySelector('.lang-man-brow-arm');
-            const manTorso = section.querySelector('.lang-man-torso');
-            const manRecall = section.querySelector('.lang-man-recall-echo');
-
             if (manHead) {
-              // Bows gradually deeper between both hands propped on the table as words vanish
               const headRot = p < 0.2 ? 4 : p < 0.65 ? 4 + ((p - 0.2) / 0.45) * 14 : 18;
               const headDrop = p < 0.2 ? 0 : Math.min(5, ((p - 0.2) / 0.5) * 5);
               gsap.set(manHead, { rotation: headRot, y: headDrop, svgOrigin: '88 102' });
             }
             if (manReach) {
-              // Back hand tightens grip on back/crown of head
               const gripFactor = p < 0.18 ? 0 : Math.min(1, (p - 0.18) / 0.42);
               gsap.set(manReach, {
                 rotation: -5 * gripFactor,
@@ -717,7 +732,6 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
               });
             }
             if (manBrow) {
-              // Front elbow planted on table; hand presses tighter into forehead
               const pressFactor = p < 0.22 ? 0 : Math.min(1, (p - 0.22) / 0.45);
               gsap.set(manBrow, {
                 rotation: 5 * pressFactor,

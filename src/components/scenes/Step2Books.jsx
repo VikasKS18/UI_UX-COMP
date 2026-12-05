@@ -511,7 +511,7 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
 
     const resize = () => {
       const rect = section.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = tier === 'mobile' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.floor(width * dpr);
@@ -612,6 +612,11 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
 
       const setupScrollScene = (scrollLength) => {
         resetAllBooks();
+        const beat1El = section.querySelector('.books-beat--1');
+        const beat2El = section.querySelector('.books-beat--2');
+        const headingEl = section.querySelector('.books-heading-wrap');
+        let lastRemaining = -1;
+
         const st = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
@@ -624,6 +629,7 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
           onLeaveBack: () => {
             // Whenever the visitor scrolls back up to Hero, restore all books for the next descent
             resetAllBooks();
+            lastRemaining = visibleArtifacts.length;
           },
           onUpdate: (self) => {
             const p = self.progress;
@@ -663,7 +669,6 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
                   rotation: item.rot + rotDelta * 0.6,
                   opacity: lingerOpacity,
                   scale: item.scale,
-                  filter: 'blur(0px)',
                 });
                 el.style.pointerEvents = 'auto';
                 remainingCount += 1;
@@ -685,7 +690,6 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
                   rotation: item.rot + rotDelta,
                   opacity,
                   scale: item.scale * (1 + fadeSpan * 0.08),
-                  filter: `blur(${(fadeSpan * 4).toFixed(1)}px)`,
                 });
                 el.dataset.glowing = 'false';
                 el.style.pointerEvents = opacity < 0.12 ? 'none' : 'auto';
@@ -699,23 +703,20 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
                 el.style.pointerEvents = 'auto';
 
                 const baseOpacity = item.depth === 'far' ? 0.74 : item.depth === 'mid' ? 0.9 : 1;
-                const blurBase = item.depth === 'far' ? 0.4 : 0;
 
                 gsap.set(el, {
                   y: yOffset,
                   rotation: item.rot + rotDelta,
                   opacity: baseOpacity,
                   scale: item.scale * (1 + glowFactor * 0.04),
-                  filter: `blur(${blurBase}px)`,
                 });
               }
             });
 
-            setBooksRemaining(remainingCount);
-
-            const beat1El = section.querySelector('.books-beat--1');
-            const beat2El = section.querySelector('.books-beat--2');
-            const headingEl = section.querySelector('.books-heading-wrap');
+            if (remainingCount !== lastRemaining) {
+              lastRemaining = remainingCount;
+              setBooksRemaining(remainingCount);
+            }
 
             if (headingEl) {
               gsap.set(headingEl, { opacity: 1, y: 0 });

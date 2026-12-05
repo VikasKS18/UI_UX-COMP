@@ -17,9 +17,9 @@ const SCIENCE_COLLECTIONS = [
     detail: 'Geometric proofs, calculus & ancient manuscripts',
     archiveSummary: 'From Euclid and Aryabhata to Euler—humanity translated nature’s symmetries into timeless symbolic proofs.',
     x: 58,
-    y: 23,
+    y: 19,
     mx: 26,
-    my: 50,
+    my: 45,
     collapseAt: 0.34,
   },
   {
@@ -30,9 +30,9 @@ const SCIENCE_COLLECTIONS = [
     detail: 'Spacetime fields, energy states & cosmic laws',
     archiveSummary: 'Laws of motion, electromagnetism, and relativity once unified matter, light, and spacetime under human reason.',
     x: 82,
-    y: 22,
+    y: 18,
     mx: 74,
-    my: 50,
+    my: 45,
     collapseAt: 0.44,
   },
   {
@@ -43,9 +43,9 @@ const SCIENCE_COLLECTIONS = [
     detail: 'Human anatomy, cellular maps & medical records',
     archiveSummary: 'Microscopy, anatomical atlases, and genetic sequences traced the fragile architecture of living cells.',
     x: 58,
-    y: 70,
+    y: 59,
     mx: 26,
-    my: 65,
+    my: 59,
     collapseAt: 0.54,
   },
   {
@@ -56,9 +56,9 @@ const SCIENCE_COLLECTIONS = [
     detail: 'Mechanical turbines, circuits & machine blueprints',
     archiveSummary: 'Precision engines, optical instruments, and distributed computation transformed raw theory into working machines.',
     x: 82,
-    y: 69,
+    y: 58,
     mx: 74,
-    my: 65,
+    my: 59,
     collapseAt: 0.64,
   },
   {
@@ -69,9 +69,9 @@ const SCIENCE_COLLECTIONS = [
     detail: 'Star charts, planetary orbits & deep-sky observatories',
     archiveSummary: 'Celestial charts, telescopes, and orbital mechanics carried human sight across distant galaxies.',
     x: 70,
-    y: 46,
+    y: 38,
     mx: 50,
-    my: 80,
+    my: 73,
     collapseAt: 0.74,
   },
 ];
@@ -333,7 +333,7 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
 
     const resize = () => {
       const rect = section.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, tier === 'mobile' ? 1.5 : 2);
+      dpr = tier === 'mobile' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.floor(width * dpr);
@@ -608,6 +608,18 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
 
       const setupScroll = (scrollLen) => {
         resetAllScience();
+        const links = section.querySelectorAll('.sci-network-link');
+        const lights = section.querySelectorAll('.lab-light-bay');
+        const labProps = section.querySelector('.science-lab-architecture');
+        const headingEl = section.querySelector('.sci-heading-wrap');
+        const b1 = section.querySelector('.sci-beat--1');
+        const b2 = section.querySelector('.sci-beat--2');
+        const b3 = section.querySelector('.sci-beat--3');
+        const b4 = section.querySelector('.sci-beat--4');
+        const finalStmt = section.querySelector('.sci-final-statement');
+        const lastSignal = section.querySelector('.sci-last-signal');
+        const signalBridge = section.querySelector('.sci-signal-bridge');
+
         const st = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
@@ -638,7 +650,9 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
               else setStoryStage('science-signal');
             }
 
-            // 1. Progressive destabilization & collapse of the 5 scientific holograms
+            // 1. Progressive destabilization & collapse of the 5 scientific holograms (GPU transform/opacity only)
+            const newlyCollapsed = [];
+            const newlyRestored = [];
             SCIENCE_COLLECTIONS.forEach((col, idx) => {
               const el = holoRefs.current[col.id];
               if (!el) return;
@@ -649,28 +663,41 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
                 if (!scrollCollapsedRef.current.has(col.id)) {
                   scrollCollapsedRef.current.add(col.id);
                   spawnHoloParticles(col.id, 1.15);
-                  setCollapsedIds((prev) => (prev.includes(col.id) ? prev : [...prev, col.id]));
+                  newlyCollapsed.push(col.id);
                 }
                 el.dataset.unstable = 'true';
                 gsap.set(el, {
                   opacity: Math.max(0, 1 - span),
                   y: -span * 22,
-                  filter: `blur(${(span * 4).toFixed(1)}px)`,
+                  scale: 1 - span * 0.06,
                 });
               } else {
                 if (scrollCollapsedRef.current.has(col.id)) {
                   scrollCollapsedRef.current.delete(col.id);
-                  setCollapsedIds((prev) => prev.filter((id) => id !== col.id));
+                  newlyRestored.push(col.id);
                 }
                 const isUnstable = p >= warnStart;
                 el.dataset.unstable = isUnstable ? 'true' : 'false';
                 const jitterX = isUnstable ? Math.sin(p * 180 + idx * 2.1) * 3.5 : 0;
-                gsap.set(el, { opacity: 1, x: jitterX, y: 0, filter: 'blur(0px)' });
+                gsap.set(el, { opacity: 1, x: jitterX, y: 0, scale: 1 });
               }
             });
 
+            if (newlyCollapsed.length > 0 || newlyRestored.length > 0) {
+              setCollapsedIds((prev) => {
+                let next = prev;
+                if (newlyRestored.length > 0) {
+                  next = next.filter((id) => !newlyRestored.includes(id));
+                }
+                if (newlyCollapsed.length > 0) {
+                  const missing = newlyCollapsed.filter((id) => !next.includes(id));
+                  if (missing.length > 0) next = [...next, ...missing];
+                }
+                return next;
+              });
+            }
+
             // 2. Digital network links disconnecting progressively
-            const links = section.querySelectorAll('.sci-network-link');
             links.forEach((link, idx) => {
               const cutAt = 0.28 + idx * 0.09;
               const fade = p >= cutAt ? Math.max(0, 1 - (p - cutAt) / 0.1) : 1;
@@ -681,7 +708,6 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
             });
 
             // 3. Laboratory overhead lights & server bays shut down one by one
-            const lights = section.querySelectorAll('.lab-light-bay');
             lights.forEach((bay, idx) => {
               const shutAt = 0.54 + idx * 0.075;
               const opacity = p >= shutAt ? Math.max(0.05, 1 - (p - shutAt) / 0.08) : 1;
@@ -689,21 +715,10 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
             });
 
             // Subtle blackout of physical lab environment in final phase (0.74 -> 0.90)
-            const labProps = section.querySelector('.science-lab-architecture');
             const blackout = p >= 0.74 ? Math.min(0.84, ((p - 0.74) / 0.16) * 0.84) : 0;
             if (labProps) {
               gsap.set(labProps, { opacity: 1 - blackout * 0.75 });
             }
-
-            // 4. Narrative Text Crossfades
-            const headingEl = section.querySelector('.sci-heading-wrap');
-            const b1 = section.querySelector('.sci-beat--1');
-            const b2 = section.querySelector('.sci-beat--2');
-            const b3 = section.querySelector('.sci-beat--3');
-            const b4 = section.querySelector('.sci-beat--4');
-            const finalStmt = section.querySelector('.sci-final-statement');
-            const lastSignal = section.querySelector('.sci-last-signal');
-            const signalBridge = section.querySelector('.sci-signal-bridge');
 
             if (headingEl) {
               const ho = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.07);
@@ -760,9 +775,9 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
         return () => st.kill();
       };
 
-      mm.add('(min-width: 1024px)', () => setupScroll(2800));
-      mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupScroll(2350));
-      mm.add('(max-width: 767px)', () => setupScroll(1950));
+      mm.add('(min-width: 1024px)', () => setupScroll(2250));
+      mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupScroll(1900));
+      mm.add('(max-width: 767px)', () => setupScroll(1600));
 
       return () => mm.revert();
     }, section);
@@ -1058,10 +1073,16 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
               </button>
             )}
           </div>
-          <p className="sci-scroll-hint">
-            {storyBeat < 6
-              ? 'Scroll to continue • Click any subject to inspect inside the lab'
-              : 'Scroll onward to The Discovery of The Last Human Library ↓'}
+          <p className="sci-scroll-hint sci-scroll-hint--highlight">
+            {storyBeat < 6 ? (
+              <>
+                Scroll up <span className="sci-scroll-arrow" aria-hidden="true">↑</span> to continue &bull; Tap any subject
+              </>
+            ) : (
+              <>
+                Scroll up <span className="sci-scroll-arrow" aria-hidden="true">↑</span> to The Library Discovery
+              </>
+            )}
           </p>
         </div>
       </div>

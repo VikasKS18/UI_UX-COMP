@@ -52,13 +52,14 @@ button {
   outline-offset: 4px;
 }
 
-/* Subtle cinema film grain overlay */
+/* Subtle cinema film grain overlay (GPU-composited layer) */
 .film-grain {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 40;
-  opacity: 0.52;
+  opacity: 0.42;
+  transform: translateZ(0);
   background-image:
     repeating-radial-gradient(
       circle at 18% 32%,
@@ -66,15 +67,14 @@ button {
       rgba(242, 240, 237, 0.022) 1px,
       transparent 1px,
       transparent 4px
-    ),
-    repeating-radial-gradient(
-      circle at 82% 68%,
-      rgba(181, 18, 38, 0.024) 0,
-      rgba(181, 18, 38, 0.024) 1px,
-      transparent 1px,
-      transparent 5px
     );
-  background-size: 3px 3px, 4px 4px;
+  background-size: 4px 4px;
+}
+
+@media (max-width: 767px) {
+  .film-grain {
+    opacity: 0.24;
+  }
 }
 
 /* Shared Sanctuary Button */

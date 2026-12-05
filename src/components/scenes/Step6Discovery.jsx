@@ -41,6 +41,7 @@ export function Step6Discovery({ isActiveChapter = false }) {
   const progressRef = useRef(0);
   const isActiveRef = useRef(isActiveChapter);
   const lightningFlashRef = useRef(0);
+  const lastFlashCssRef = useRef(0);
   const thunderCooldownRef = useRef(0);
   const splashParticlesRef = useRef([]);
   const leftCollapsedRef = useRef(false);
@@ -48,6 +49,7 @@ export function Step6Discovery({ isActiveChapter = false }) {
   const portalPlayedRef = useRef(false);
   const navigatedRef = useRef(false);
   const stRef = useRef(null);
+  const cameraRefsRef = useRef({});
 
   const reducedMotion = useReducedMotion();
   const tier = useResponsiveTier();
@@ -155,7 +157,7 @@ export function Step6Discovery({ isActiveChapter = false }) {
 
     const resize = () => {
       const rect = section.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, tier === 'mobile' ? 1.5 : 2);
+      dpr = tier === 'mobile' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       [skyCanvas, weatherCanvas].forEach((c) => {
@@ -189,8 +191,11 @@ export function Step6Discovery({ isActiveChapter = false }) {
       }
       const flash = lightningFlashRef.current;
 
-      // Update CSS flash variable for atmospheric lightning illumination on stone/clouds
-      section.style.setProperty('--storm-flash', flash.toFixed(3));
+      // Only mutate --storm-flash CSS variable when flash is nonzero or resetting to 0 cleanly
+      if (flash > 0.005 || lastFlashCssRef.current !== 0) {
+        lastFlashCssRef.current = flash;
+        section.style.setProperty('--storm-flash', flash.toFixed(3));
+      }
 
       // ---- 1. SKY CANVAS: STORM CLOUDS + LIGHTNING BOLT ----
       skyCtx.clearRect(0, 0, width, height);
@@ -234,8 +239,10 @@ export function Step6Discovery({ isActiveChapter = false }) {
       if (activeBolt && flash > 0.28) {
         skyCtx.save();
         skyCtx.strokeStyle = `rgba(232, 244, 252, ${Math.min(1, flash * 1.15).toFixed(3)})`;
-        skyCtx.shadowColor = 'rgba(190, 226, 248, 0.9)';
-        skyCtx.shadowBlur = 16;
+        if (tier !== 'mobile') {
+          skyCtx.shadowColor = 'rgba(190, 226, 248, 0.9)';
+          skyCtx.shadowBlur = 14;
+        }
         for (let i = 0; i < activeBolt.length; i += 1) {
           const seg = activeBolt[i];
           skyCtx.lineWidth = seg.main ? 2.2 : 1.05;
@@ -401,7 +408,7 @@ export function Step6Discovery({ isActiveChapter = false }) {
     };
   }, [playThunder, reducedMotion, tier]);
 
-  // Continuous Cinematic Scroll-Driven Camera Sequence
+  // Continuous Cinematic Scroll-Driven Camera Sequence (Cached DOM refs + GPU transforms)
   useEffect(() => {
     const section = sectionRef.current;
     if (!section || reducedMotion) return undefined;
@@ -410,15 +417,42 @@ export function Step6Discovery({ isActiveChapter = false }) {
       const mm = gsap.matchMedia();
 
       const setupCamera = (scrollLen) => {
+        cameraRefsRef.current = {
+          entryDark: section.querySelector('.discovery-entry-dark'),
+          bgHorizon: section.querySelector('.discovery-horizon-layer'),
+          hLeft: section.querySelector('.discovery-horizon-left'),
+          hRight: section.querySelector('.discovery-horizon-right'),
+          libraryWrap: section.querySelector('.discovery-library-wrap'),
+          ruinsSides: section.querySelector('.discovery-ruins-layer'),
+          ruinLeft: section.querySelector('.discovery-ruin-left'),
+          ruinRight: section.querySelector('.discovery-ruin-right'),
+          cablesLayer: section.querySelector('.discovery-cables-layer'),
+          foregroundBoat: section.querySelector('.discovery-foreground-layer'),
+          floodWater: section.querySelector('.discovery-flood-water'),
+          soleText: section.querySelector('.discovery-sole-text'),
+          doorFocusGlow: section.querySelector('.discovery-door-approach-glow'),
+          doorLeft: section.querySelector('.discovery-door-left'),
+          doorRight: section.querySelector('.discovery-door-right'),
+          portalCore: section.querySelector('.discovery-portal-core'),
+          portalFlash: section.querySelector('.discovery-portal-flash'),
+          scrollHint: section.querySelector('.discovery-scroll-hint'),
+        };
+
         const st = ScrollTrigger.create({
           trigger: section,
           start: 'top top',
           end: `+=${scrollLen}`,
           pin: '.discovery-pinned-stage',
-          scrub: 0.85,
+          scrub: 0.22,
           anticipatePin: 0,
           refreshPriority: 1,
           invalidateOnRefresh: true,
+          onLeave: () => {
+            if (!navigatedRef.current) {
+              navigatedRef.current = true;
+              navigate('/collections');
+            }
+          },
           onUpdate: (self) => {
             const p = self.progress;
             progressRef.current = p;
@@ -430,24 +464,26 @@ export function Step6Discovery({ isActiveChapter = false }) {
               else setStoryStage('discovery-doors');
             }
 
-            const entryDark = section.querySelector('.discovery-entry-dark');
-            const bgHorizon = section.querySelector('.discovery-horizon-layer');
-            const hLeft = section.querySelector('.discovery-horizon-left');
-            const hRight = section.querySelector('.discovery-horizon-right');
-            const libraryWrap = section.querySelector('.discovery-library-wrap');
-            const ruinsSides = section.querySelector('.discovery-ruins-layer');
-            const ruinLeft = section.querySelector('.discovery-ruin-left');
-            const ruinRight = section.querySelector('.discovery-ruin-right');
-            const cablesLayer = section.querySelector('.discovery-cables-layer');
-            const foregroundBoat = section.querySelector('.discovery-foreground-layer');
-            const floodWater = section.querySelector('.discovery-flood-water');
-            const soleText = section.querySelector('.discovery-sole-text');
-            const doorFocusGlow = section.querySelector('.discovery-door-approach-glow');
-            const doorLeft = section.querySelector('.discovery-door-left');
-            const doorRight = section.querySelector('.discovery-door-right');
-            const portalCore = section.querySelector('.discovery-portal-core');
-            const portalFlash = section.querySelector('.discovery-portal-flash');
-            const scrollHint = section.querySelector('.discovery-scroll-hint');
+            const {
+              entryDark,
+              bgHorizon,
+              hLeft,
+              hRight,
+              libraryWrap,
+              ruinsSides,
+              ruinLeft,
+              ruinRight,
+              cablesLayer,
+              foregroundBoat,
+              floodWater,
+              soleText,
+              doorFocusGlow,
+              doorLeft,
+              doorRight,
+              portalCore,
+              portalFlash,
+              scrollHint,
+            } = cameraRefsRef.current;
 
             // 1. Opening blackout veil fading smoothly from Science Lab into Aerial Storm
             if (entryDark) {
@@ -469,13 +505,13 @@ export function Step6Discovery({ isActiveChapter = false }) {
               const t = (p - 0.4) / 0.28;
               camScale = 1.24 + t * 0.16;
               camY = t * 1.8;
-            } else if (p < 0.84) {
-              const t = (p - 0.68) / 0.16;
+            } else if (p < 0.82) {
+              const t = (p - 0.68) / 0.14;
               const eased = t * t * (3 - 2 * t);
               camScale = 1.4 + eased * 0.78;
               camY = 1.8 + eased * 11.4;
             } else {
-              const t = Math.min(1, (p - 0.84) / 0.15);
+              const t = Math.min(1, (p - 0.82) / 0.12);
               const rush = t * t;
               camScale = 2.18 + rush * 2.45; // rushes straight into the open doorway!
               camY = 13.2 + rush * 3.5;
@@ -610,12 +646,12 @@ export function Step6Discovery({ isActiveChapter = false }) {
               gsap.set(soleText, { opacity: textOp, y: textY });
             }
 
-            // 4. Door Opening + Full-Screen Flashing Red & White Light + Navigate While Zooming In
-            const openT = p >= 0.81 ? Math.min(1, (p - 0.81) / 0.1) : 0;
-            if (p >= 0.81 && !portalPlayedRef.current) {
+            // 4. Door Opening + Full-Screen Flashing Red & White Light + Navigate Before Un-pinning
+            const openT = p >= 0.78 ? Math.min(1, (p - 0.78) / 0.11) : 0;
+            if (p >= 0.78 && !portalPlayedRef.current) {
               portalPlayedRef.current = true;
               playDoorPortal();
-            } else if (p < 0.78) {
+            } else if (p < 0.75) {
               portalPlayedRef.current = false;
             }
 
@@ -630,20 +666,20 @@ export function Step6Discovery({ isActiveChapter = false }) {
             }
 
             if (portalFlash) {
-              const flashT = p >= 0.86 ? Math.min(1, (p - 0.86) / 0.125) : 0;
+              const flashT = p >= 0.83 ? Math.min(1, (p - 0.83) / 0.11) : 0;
               gsap.set(portalFlash, { opacity: flashT });
             }
 
             if (scrollHint) {
-              const hintOp = p < 0.8 ? 1 : Math.max(0, 1 - (p - 0.8) / 0.08);
+              const hintOp = p < 0.78 ? 1 : Math.max(0, 1 - (p - 0.78) / 0.06);
               gsap.set(scrollHint, { opacity: hintOp });
             }
 
-            // While zooming through the flashing red/white portal at climax, advance to next page (/collections)
-            if (self.direction > 0 && p >= 0.985 && !navigatedRef.current) {
+            // Advance into /collections cleanly while pinned portal fills screen (prevents Footer jump)
+            if (self.direction > 0 && p >= 0.94 && !navigatedRef.current) {
               navigatedRef.current = true;
               navigate('/collections');
-            } else if (p < 0.92) {
+            } else if (p < 0.86) {
               navigatedRef.current = false;
             }
           },
@@ -657,9 +693,9 @@ export function Step6Discovery({ isActiveChapter = false }) {
         };
       };
 
-      mm.add('(min-width: 1024px)', () => setupCamera(4400));
-      mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupCamera(3600));
-      mm.add('(max-width: 767px)', () => setupCamera(3000));
+      mm.add('(min-width: 1024px)', () => setupCamera(3550));
+      mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupCamera(2900));
+      mm.add('(max-width: 767px)', () => setupCamera(2450));
 
       return () => mm.revert();
     }, section);
@@ -676,7 +712,7 @@ export function Step6Discovery({ isActiveChapter = false }) {
       ScrollTrigger.refresh();
       const st = stRef.current;
       if (st) {
-        const returnY = st.start + (st.end - st.start) * 0.9;
+        const returnY = st.start + (st.end - st.start) * 0.77;
         navigatedRef.current = false;
         window.scrollTo(0, returnY);
       }
@@ -1034,11 +1070,13 @@ export function Step6Discovery({ isActiveChapter = false }) {
         {/* Warm Final Threshold Glow Around Wooden Entrance Doors */}
         <div className="discovery-door-approach-glow" aria-hidden="true" />
 
-        {/* Layer 9: Dramatic Message & Small Scroll Down Cue */}
+        {/* Layer 9: Dramatic Message & Highlighted Scroll Up Cue Through Door Opening */}
         <div className="discovery-text-stage">
           <p className="discovery-sole-text">BUT ONE PLACE REMAINED</p>
         </div>
-        <p className="discovery-scroll-hint">Scroll down ↓</p>
+        <p className="discovery-scroll-hint">
+          Scroll up <span className="scroll-arrow-up" aria-hidden="true">↑</span>
+        </p>
 
         {/* Full-Screen Flashing Red & White Light Strobe/Portal Over Door Opening & Zoom-In */}
         <div className="discovery-portal-flash" aria-hidden="true" />

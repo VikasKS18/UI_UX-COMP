@@ -117,12 +117,26 @@ export function MusicProvider({ children }) {
       if (!cinematicScore.ctx || !cinematicScore.masterGain || !cinematicScore.isEnabled) return;
       const now = cinematicScore.ctx.currentTime;
       cinematicScore.masterGain.gain.cancelScheduledValues(now);
-      cinematicScore.masterGain.gain.setTargetAtTime(document.hidden ? 0.04 : 0.38, now, 0.3);
+      if (document.hidden) {
+        cinematicScore.masterGain.gain.setTargetAtTime(0.0001, now, 0.12);
+      } else {
+        cinematicScore.ensureResumed().catch(() => {});
+        const target = cinematicScore.isCompactDevice() ? 0.34 : 0.38;
+        cinematicScore.masterGain.gain.setTargetAtTime(target, now, 0.35);
+      }
+    };
+
+    const handlePageHide = () => {
+      if (cinematicScore.ctx && cinematicScore.isEnabled && cinematicScore.ctx.state === 'running') {
+        cinematicScore.ctx.suspend().catch(() => {});
+      }
     };
 
     document.addEventListener('visibilitychange', handleVisibility);
+    window.addEventListener('pagehide', handlePageHide);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibility);
+      window.removeEventListener('pagehide', handlePageHide);
       cinematicScore.dispose();
     };
   }, []);

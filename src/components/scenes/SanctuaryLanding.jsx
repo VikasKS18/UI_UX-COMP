@@ -181,13 +181,25 @@ export function SanctuaryLanding() {
   }, []);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, behavior: 'auto' });
     setStoryStage('library-sanctuary');
     exitLockRef.current = true;
+
+    // Absorb residual scroll inertia carried from crossing the Step 7 portal so page stays at library top
+    const holdStart = performance.now();
+    const keepAtTop = () => {
+      if (performance.now() - holdStart < 480 && window.scrollY > 0) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('scroll', keepAtTop, { passive: true });
+
     const armTimer = window.setTimeout(() => {
       exitLockRef.current = false;
-    }, 750);
+    }, 480);
+
     return () => {
+      window.removeEventListener('scroll', keepAtTop);
       window.clearTimeout(armTimer);
       clearRestoreTimers();
       // Immediately end happy library music when leaving /collections
@@ -204,28 +216,45 @@ export function SanctuaryLanding() {
     playDoorPortal();
     window.setTimeout(() => {
       navigate('/', { state: { fromPortal: true } });
-    }, 360);
+    }, 320);
   }, [exiting, navigate, phase, playDoorPortal]);
 
   useEffect(() => {
+    let wheelUpAccum = 0;
+
     const onWheel = (e) => {
-      if (e.deltaY < -28 && window.scrollY <= 4 && phase === 'idle') {
-        handleBackwardExit();
+      if (phase !== 'idle' || exitLockRef.current || exiting) return;
+      if (window.scrollY > 8) {
+        wheelUpAccum = 0;
+        return;
+      }
+      if (e.deltaY < -2) {
+        wheelUpAccum += Math.abs(e.deltaY);
+        if (wheelUpAccum >= 38) {
+          wheelUpAccum = 0;
+          handleBackwardExit();
+        }
+      } else if (e.deltaY > 4) {
+        wheelUpAccum = 0;
       }
     };
+
     const onTouchStart = (e) => {
       if (e.touches && e.touches.length === 1) {
         touchStartYRef.current = e.touches[0].clientY;
       }
     };
+
     const onTouchMove = (e) => {
       if (touchStartYRef.current === null || !e.touches || e.touches.length !== 1) return;
+      if (phase !== 'idle' || exitLockRef.current || exiting) return;
       const dy = e.touches[0].clientY - touchStartYRef.current;
-      if (dy > 52 && window.scrollY <= 4 && phase === 'idle') {
+      if (dy > 34 && window.scrollY <= 8) {
         touchStartYRef.current = null;
         handleBackwardExit();
       }
     };
+
     const onTouchEnd = () => {
       touchStartYRef.current = null;
     };
@@ -240,7 +269,7 @@ export function SanctuaryLanding() {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [handleBackwardExit, phase]);
+  }, [exiting, handleBackwardExit, phase]);
 
   // Canvas 2D Engine: Golden Sunlight Dust Motes + Memory Light Stream (Book -> Seated Visitor Head)
   useEffect(() => {
@@ -272,7 +301,7 @@ export function SanctuaryLanding() {
 
     const resize = () => {
       const rect = stage.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, tier === 'mobile' ? 1.5 : 2);
+      dpr = tier === 'mobile' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.floor(width * dpr);
@@ -328,8 +357,10 @@ export function SanctuaryLanding() {
         const fadeOut = progress > 0.85 ? Math.max(0.25, 1 - (progress - 0.85) * 4.5) : 1;
         ctx.strokeStyle = `rgba(245, 203, 120, ${(0.55 * fadeOut).toFixed(3)})`;
         ctx.lineWidth = 3.2;
-        ctx.shadowColor = 'rgba(224, 32, 53, 0.85)';
-        ctx.shadowBlur = 14;
+        if (tier !== 'mobile') {
+          ctx.shadowColor = 'rgba(224, 32, 53, 0.85)';
+          ctx.shadowBlur = 12;
+        }
         ctx.stroke();
 
         // Traveling luminous memory orb + crimson-gold trailing particles
@@ -956,7 +987,7 @@ export function SanctuaryLanding() {
             <p className="library-scroll-note" aria-hidden="true">
               {restoredIds.length > 0
                 ? `${restoredIds.length} / 6 collections awakened • Scroll up ↑ to exit doors`
-                : 'Click any volume above to stream restored memory • Scroll down for Team Footer ↓'}
+                : 'Click any volume above to stream restored memory'}
             </p>
           )}
         </div>

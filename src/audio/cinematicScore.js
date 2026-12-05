@@ -76,12 +76,51 @@ class CinematicScoreEngine {
     this.loopTimer = null;
     this.fadeTimer = null;
     this.happyArpeggioTimers = [];
+    this.stageTimers = [];
+    this.thunderNoiseBuffer = null;
+    this.activeThunderGain = null;
+    this.lastThunderAt = 0;
+    this.lastPianoAt = 0;
+    this.lastShimmerAt = 0;
+    this.lastStageCueAt = 0;
+    this.lastDoorPortalAt = 0;
+    this.lastSfxAt = {};
+  }
+
+  isCompactDevice() {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.innerWidth < 1024 ||
+      Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+    );
+  }
+
+  async ensureResumed() {
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+      await this.ctx.resume();
+    }
+  }
+
+  canTriggerSfx(key, cooldownMs = 90) {
+    const nowMs = performance.now();
+    const prev = this.lastSfxAt[key] || 0;
+    if (nowMs - prev < cooldownMs) return false;
+    this.lastSfxAt[key] = nowMs;
+    return true;
   }
 
   clearHappyTimers() {
     if (this.happyArpeggioTimers.length > 0) {
       this.happyArpeggioTimers.forEach((id) => window.clearTimeout(id));
       this.happyArpeggioTimers = [];
+    }
+  }
+
+  clearStageTimers() {
+    if (this.stageTimers.length > 0) {
+      this.stageTimers.forEach((id) => window.clearTimeout(id));
+      this.stageTimers = [];
     }
   }
 
@@ -102,26 +141,36 @@ class CinematicScoreEngine {
     if (this.ctx || !this.isAvailable) return false;
 
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioCtx();
+    let ctx;
+    try {
+      ctx = new AudioCtx({ latencyHint: 'playback' });
+    } catch {
+      ctx = new AudioCtx();
+    }
     this.ctx = ctx;
 
-    // Master Safety Limiter + Volume
+    const isCompact = this.isCompactDevice();
+
+    // Master Safety Limiter + Volume (extra headroom on mobile speakers)
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -16;
-    compressor.knee.value = 18;
+    compressor.threshold.value = isCompact ? -20 : -17;
+    compressor.knee.value = 24;
     compressor.ratio.value = 4;
-    compressor.attack.value = 0.01;
+    compressor.attack.value = 0.015;
     compressor.release.value = 0.25;
 
     const masterGain = ctx.createGain();
     masterGain.gain.value = 0;
     this.masterGain = masterGain;
 
-    // Dark Hall Convolution Reverb (SFX Send)
+    // Hall Convolution Reverb (lighter IR duration on mobile to avoid CPU underruns/crackling)
+    const irDuration = isCompact ? 1.35 : 3.2;
+    const irBuffer = this.createImpulseResponse(ctx, irDuration, isCompact ? 3.2 : 2.5);
+
     const convolver = ctx.createConvolver();
-    convolver.buffer = this.createImpulseResponse(ctx, 3.6, 2.5);
+    convolver.buffer = irBuffer;
     const reverbGain = ctx.createGain();
-    reverbGain.gain.value = 0.58;
+    reverbGain.gain.value = isCompact ? 0.36 : 0.52;
     this.reverbSend = convolver;
 
     convolver.connect(reverbGain);
@@ -129,13 +178,27 @@ class CinematicScoreEngine {
 
     // Music Reverb (Strictly routed THROUGH masterGain so MUSIC OFF silences 100% of music & tails)
     const musicConvolver = ctx.createConvolver();
-    musicConvolver.buffer = this.createImpulseResponse(ctx, 3.6, 2.5);
+    musicConvolver.buffer = irBuffer;
     const musicReverbGain = ctx.createGain();
-    musicReverbGain.gain.value = 0.85;
+    musicReverbGain.gain.value = isCompact ? 0.45 : 0.72;
     this.musicReverbSend = musicConvolver;
 
     musicConvolver.connect(musicReverbGain);
     musicReverbGain.connect(masterGain);
+
+    // Pre-generate shared thunder rumble noise buffer once cleanly off the scroll hot-path
+    const thunderDur = 2.8;
+    const thunderLen = Math.floor(ctx.sampleRate * thunderDur);
+    const thunderBuf = ctx.createBuffer(1, thunderLen, ctx.sampleRate);
+    const thunderData = thunderBuf.getChannelData(0);
+    let tLast = 0;
+    for (let i = 0; i < thunderLen; i += 1) {
+      const white = Math.random() * 2 - 1;
+      tLast = (tLast + 0.04 * white) / 1.04;
+      const env = Math.pow(1 - i / thunderLen, 1.35) * (0.65 + 0.35 * Math.sin(i * 0.002));
+      thunderData[i] = tLast * 3.0 * env;
+    }
+    this.thunderNoiseBuffer = thunderBuf;
 
     masterGain.connect(compressor);
     compressor.connect(ctx.destination);
@@ -292,6 +355,10 @@ class CinematicScoreEngine {
 
   playPianoNote(freq, velocity = 0.14, duration = 4.2) {
     if (!this.ctx || !this.isEnabled) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastPianoAt < 85) return;
+    this.lastPianoAt = nowMs;
+
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
@@ -333,6 +400,10 @@ class CinematicScoreEngine {
 
   playSciFiShimmer(freq, velocity = 0.05, duration = 3.5) {
     if (!this.ctx || !this.isEnabled) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastShimmerAt < 220) return;
+    this.lastShimmerAt = nowMs;
+
     const ctx = this.ctx;
     const now = ctx.currentTime;
 
@@ -855,37 +926,41 @@ class CinematicScoreEngine {
    */
   async playThunderSound(intensity = 0.85) {
     if (!this.isAvailable || !this.isEnabled || !this.ctx || !this.masterGain) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastThunderAt < 1800) return;
+    this.lastThunderAt = nowMs;
+
     try {
-      if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
-      }
+      await this.ensureResumed();
       const ctx = this.ctx;
       const now = ctx.currentTime;
+      const isCompact = this.isCompactDevice();
 
-      const dur = 3.2;
-      const len = Math.floor(ctx.sampleRate * dur);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      let last = 0;
-      for (let i = 0; i < len; i += 1) {
-        const white = Math.random() * 2 - 1;
-        last = (last + 0.04 * white) / 1.04;
-        const env = Math.pow(1 - i / len, 1.35) * (0.65 + 0.35 * Math.sin(i * 0.002));
-        data[i] = last * 3.4 * env;
+      // Fade any previous active thunder rumble before playing next so speakers don't clip
+      if (this.activeThunderGain) {
+        try {
+          this.activeThunderGain.gain.cancelScheduledValues(now);
+          this.activeThunderGain.gain.setTargetAtTime(0.0001, now, 0.06);
+        } catch {
+          // Ignore already disconnected node
+        }
       }
 
+      const dur = 2.8;
       const src = ctx.createBufferSource();
-      src.buffer = buf;
+      src.buffer = this.thunderNoiseBuffer;
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(240 * intensity + 90, now);
-      filter.frequency.exponentialRampToValueAtTime(52, now + 2.8);
+      filter.frequency.setValueAtTime(220 * intensity + 85, now);
+      filter.frequency.exponentialRampToValueAtTime(52, now + 2.4);
 
+      const peakGain = (isCompact ? 0.19 : 0.25) * Math.min(1.15, intensity);
       const gain = ctx.createGain();
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.28 * intensity, now + 0.14);
+      gain.gain.linearRampToValueAtTime(peakGain, now + 0.14);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      this.activeThunderGain = gain;
 
       src.connect(filter);
       filter.connect(gain);
@@ -950,7 +1025,12 @@ class CinematicScoreEngine {
    */
   async playDoorPortalSound() {
     if (!this.isAvailable || !this.isEnabled || !this.ctx || !this.masterGain) return;
+    const nowMs = performance.now();
+    if (nowMs - this.lastDoorPortalAt < 1100) return;
+    this.lastDoorPortalAt = nowMs;
+
     try {
+      await this.ensureResumed();
       const ctx = this.ctx;
       const now = ctx.currentTime;
 
@@ -1137,6 +1217,11 @@ class CinematicScoreEngine {
   applyStageAtmosphere(stage) {
     if (!this.ctx || !this.padFilter || !this.padGain || !this.droneGain) return;
     const now = this.ctx.currentTime;
+    const nowMs = performance.now();
+    const isCompact = this.isCompactDevice();
+    const stormScale = isCompact ? 0.64 : 1;
+
+    this.clearStageTimers();
 
     if (stage !== 'library-sanctuary') {
       this.clearHappyTimers();
@@ -1144,13 +1229,18 @@ class CinematicScoreEngine {
       return;
     }
 
+    const allowCue = this.isEnabled && nowMs - this.lastStageCueAt >= 260;
+    if (allowCue) {
+      this.lastStageCueAt = nowMs;
+    }
+
     const isDiscovery = typeof stage === 'string' && stage.startsWith('discovery-');
     if (!isDiscovery && this.rainGain && this.windGain && this.floodGain) {
-      this.rainGain.gain.setTargetAtTime(0, now, 0.7);
-      this.windGain.gain.setTargetAtTime(0, now, 0.7);
-      this.floodGain.gain.setTargetAtTime(0, now, 0.7);
+      this.rainGain.gain.setTargetAtTime(0, now, 0.55);
+      this.windGain.gain.setTargetAtTime(0, now, 0.55);
+      this.floodGain.gain.setTargetAtTime(0, now, 0.55);
       if (this.isEnabled && this.masterGain) {
-        this.masterGain.gain.setTargetAtTime(0.38, now, 0.85);
+        this.masterGain.gain.setTargetAtTime(isCompact ? 0.34 : 0.38, now, 0.75);
       }
     }
 
@@ -1185,10 +1275,20 @@ class CinematicScoreEngine {
       this.droneGain.gain.setTargetAtTime(0.1, now, 1.4);
       this.padGain.gain.setTargetAtTime(0.12, now, 1.4);
       this.padFilter.frequency.setTargetAtTime(540, now, 1.6);
-      if (this.isEnabled) {
+      if (allowCue) {
         this.playPianoNote(NOTES.D3, 0.11, 5.5);
-        setTimeout(() => this.playPianoNote(NOTES.E4, 0.09, 5.0), 320);
-        setTimeout(() => this.playPianoNote(NOTES.A4, 0.1, 5.4), 680);
+        this.stageTimers.push(
+          window.setTimeout(() => {
+            if (this.stage === 'title' && this.isEnabled) {
+              this.playPianoNote(NOTES.E4, 0.09, 5.0);
+            }
+          }, 320),
+          window.setTimeout(() => {
+            if (this.stage === 'title' && this.isEnabled) {
+              this.playPianoNote(NOTES.A4, 0.1, 5.4);
+            }
+          }, 680)
+        );
       }
     } else if (stage === 'books-abundant') {
       this.retunePadToChord(1);
@@ -1200,7 +1300,7 @@ class CinematicScoreEngine {
       this.droneGain.gain.setTargetAtTime(0.085, now, 1.4);
       this.padGain.gain.setTargetAtTime(0.085, now, 1.5);
       this.padFilter.frequency.setTargetAtTime(380, now, 1.5);
-      if (this.isEnabled) {
+      if (allowCue) {
         this.playPianoNote(NOTES.Bb4, 0.08, 4.8);
       }
     } else if (stage === 'books-silence') {
@@ -1208,7 +1308,7 @@ class CinematicScoreEngine {
       this.droneGain.gain.setTargetAtTime(0.07, now, 1.6);
       this.padGain.gain.setTargetAtTime(0.04, now, 1.6);
       this.padFilter.frequency.setTargetAtTime(240, now, 1.6);
-      if (this.isEnabled) {
+      if (allowCue) {
         this.playSciFiShimmer(NOTES.A5, 0.02, 4.4);
       }
     } else if (stage === 'history-memories') {
@@ -1216,7 +1316,7 @@ class CinematicScoreEngine {
       this.droneGain.gain.setTargetAtTime(0.09, now, 1.4);
       this.padGain.gain.setTargetAtTime(0.11, now, 1.5);
       this.padFilter.frequency.setTargetAtTime(480, now, 1.5);
-      if (this.isEnabled) {
+      if (allowCue) {
         this.playPianoNote(NOTES.A3, 0.085, 5.0);
       }
     } else if (stage === 'history-fading') {
@@ -1229,7 +1329,7 @@ class CinematicScoreEngine {
       this.droneGain.gain.setTargetAtTime(0.065, now, 1.6);
       this.padGain.gain.setTargetAtTime(0.035, now, 1.6);
       this.padFilter.frequency.setTargetAtTime(210, now, 1.8);
-      if (this.isEnabled) {
+      if (allowCue) {
         this.playSciFiShimmer(NOTES.E5, 0.018, 4.8);
       }
     } else if (stage === 'lang-abundant') {
@@ -1252,7 +1352,7 @@ class CinematicScoreEngine {
       this.droneGain.gain.setTargetAtTime(0.1, now, 1.3);
       this.padGain.gain.setTargetAtTime(0.125, now, 1.4);
       this.padFilter.frequency.setTargetAtTime(590, now, 1.4);
-      if (this.isEnabled) {
+      if (allowCue) {
         this.playSciFiShimmer(NOTES.E5, 0.024, 4.0);
       }
     } else if (stage === 'science-collapse') {
@@ -1265,57 +1365,57 @@ class CinematicScoreEngine {
       this.droneGain.gain.setTargetAtTime(0.055, now, 1.7);
       this.padGain.gain.setTargetAtTime(0.025, now, 1.8);
       this.padFilter.frequency.setTargetAtTime(175, now, 1.8);
-      if (this.isEnabled) {
+      if (allowCue) {
         this.playSciFiShimmer(NOTES.D4, 0.02, 5.0);
       }
     } else if (stage === 'discovery-flood') {
-      // STOP previous soft melodic music & sub-drone completely; bring up loud storm, heavy rain & surging flood
+      // STOP previous soft melodic music & sub-drone completely; bring up storm cleanly scaled for device
       this.droneGain.gain.setTargetAtTime(0, now, 0.45);
       this.padGain.gain.setTargetAtTime(0, now, 0.45);
       if (this.isEnabled && this.masterGain) {
-        this.masterGain.gain.setTargetAtTime(0.64, now, 0.8);
+        this.masterGain.gain.setTargetAtTime(isCompact ? 0.48 : 0.6, now, 0.8);
       }
       if (this.rainGain && this.rainFilter && this.windGain && this.floodGain) {
-        this.rainGain.gain.setTargetAtTime(0.42, now, 0.75);
+        this.rainGain.gain.setTargetAtTime(0.4 * stormScale, now, 0.75);
         this.rainFilter.frequency.setTargetAtTime(1240, now, 0.8);
-        this.windGain.gain.setTargetAtTime(0.2, now, 0.8);
-        this.floodGain.gain.setTargetAtTime(0.38, now, 0.8);
+        this.windGain.gain.setTargetAtTime(0.19 * stormScale, now, 0.8);
+        this.floodGain.gain.setTargetAtTime(0.36 * stormScale, now, 0.8);
       }
-      if (this.isEnabled) {
-        this.playThunderSound(1.1);
+      if (allowCue) {
+        this.playThunderSound(1.0);
       }
     } else if (stage === 'discovery-reveal') {
       this.droneGain.gain.setTargetAtTime(0, now, 0.4);
       this.padGain.gain.setTargetAtTime(0, now, 0.4);
       if (this.rainGain && this.rainFilter && this.windGain && this.floodGain) {
-        this.rainGain.gain.setTargetAtTime(0.52, now, 0.65);
-        this.rainFilter.frequency.setTargetAtTime(1450, now, 0.7);
-        this.windGain.gain.setTargetAtTime(0.25, now, 0.7);
-        this.floodGain.gain.setTargetAtTime(0.46, now, 0.7);
+        this.rainGain.gain.setTargetAtTime(0.48 * stormScale, now, 0.65);
+        this.rainFilter.frequency.setTargetAtTime(1420, now, 0.7);
+        this.windGain.gain.setTargetAtTime(0.22 * stormScale, now, 0.7);
+        this.floodGain.gain.setTargetAtTime(0.42 * stormScale, now, 0.7);
       }
-      if (this.isEnabled) {
-        this.playThunderSound(1.28);
+      if (allowCue) {
+        this.playThunderSound(1.1);
       }
     } else if (stage === 'discovery-text') {
       this.droneGain.gain.setTargetAtTime(0, now, 0.35);
       this.padGain.gain.setTargetAtTime(0, now, 0.35);
       if (this.rainGain && this.rainFilter && this.windGain && this.floodGain) {
-        this.rainGain.gain.setTargetAtTime(0.5, now, 0.65);
-        this.rainFilter.frequency.setTargetAtTime(1380, now, 0.7);
-        this.windGain.gain.setTargetAtTime(0.24, now, 0.7);
-        this.floodGain.gain.setTargetAtTime(0.42, now, 0.7);
+        this.rainGain.gain.setTargetAtTime(0.46 * stormScale, now, 0.65);
+        this.rainFilter.frequency.setTargetAtTime(1360, now, 0.7);
+        this.windGain.gain.setTargetAtTime(0.21 * stormScale, now, 0.7);
+        this.floodGain.gain.setTargetAtTime(0.38 * stormScale, now, 0.7);
       }
-      if (this.isEnabled) {
-        this.playThunderSound(1.22);
+      if (allowCue) {
+        this.playThunderSound(1.05);
       }
     } else if (stage === 'discovery-doors') {
       this.droneGain.gain.setTargetAtTime(0, now, 0.35);
       this.padGain.gain.setTargetAtTime(0, now, 0.35);
       if (this.rainGain && this.rainFilter && this.windGain && this.floodGain) {
-        this.rainGain.gain.setTargetAtTime(0.4, now, 0.75);
-        this.rainFilter.frequency.setTargetAtTime(1100, now, 0.8);
-        this.windGain.gain.setTargetAtTime(0.18, now, 0.8);
-        this.floodGain.gain.setTargetAtTime(0.3, now, 0.8);
+        this.rainGain.gain.setTargetAtTime(0.36 * stormScale, now, 0.75);
+        this.rainFilter.frequency.setTargetAtTime(1080, now, 0.8);
+        this.windGain.gain.setTargetAtTime(0.16 * stormScale, now, 0.8);
+        this.floodGain.gain.setTargetAtTime(0.28 * stormScale, now, 0.8);
       }
     } else if (stage === 'library-sanctuary') {
       // Stop previous dark minor/storm ambience immediately; transition to joyful, enlightened major-key music
@@ -1486,6 +1586,7 @@ class CinematicScoreEngine {
     if (this.stage === stage) return;
     this.stage = stage;
     this.stepIndex = 0;
+    this.clearStageTimers();
     if (stage !== 'library-sanctuary') {
       this.clearHappyTimers();
     }
@@ -1504,9 +1605,7 @@ class CinematicScoreEngine {
       if (!this.ctx) {
         this.initGraph();
       }
-      if (this.ctx.state === 'suspended') {
-        await this.ctx.resume();
-      }
+      await this.ensureResumed();
       this.isEnabled = true;
       const now = this.ctx.currentTime;
       [
@@ -1522,7 +1621,7 @@ class CinematicScoreEngine {
         }
       });
       this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
-      this.masterGain.gain.linearRampToValueAtTime(0.38, now + 0.85);
+      this.masterGain.gain.linearRampToValueAtTime(this.isCompactDevice() ? 0.34 : 0.38, now + 0.85);
 
       this.applyStageAtmosphere(this.stage);
       this.startPulseLoop();
@@ -1536,6 +1635,7 @@ class CinematicScoreEngine {
   disable() {
     this.isEnabled = false;
     this.clearHappyTimers();
+    this.clearStageTimers();
     this.stopPulseLoop();
     if (!this.ctx || !this.masterGain) return;
 

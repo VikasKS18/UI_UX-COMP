@@ -79,9 +79,41 @@ export function Step1HeroWorld({ onReplaySequence }) {
       };
     });
 
+    let cachedMetrics = {
+      cx: 0,
+      feetY: 0,
+      headY: 0,
+      figHeight: 200,
+    };
+
+    const updateFigureMetrics = () => {
+      const figEl = figureBoxRef.current;
+      const secEl = sectionRef.current;
+      if (!figEl || !secEl) {
+        cachedMetrics = {
+          cx: width * 0.5,
+          feetY: height * 0.78,
+          headY: height * 0.24,
+          figHeight: height * 0.54,
+        };
+        return;
+      }
+      const secRect = secEl.getBoundingClientRect();
+      const figRect = figEl.getBoundingClientRect();
+      const cx = figRect.left - secRect.left + figRect.width * 0.5;
+      const topY = figRect.top - secRect.top;
+      const figHeight = Math.max(120, figRect.height);
+      cachedMetrics = {
+        cx,
+        feetY: topY + figHeight * 0.94,
+        headY: topY + figHeight * 0.085,
+        figHeight,
+      };
+    };
+
     const resize = () => {
       const rect = section.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = tier === 'mobile' ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
       canvas.width = Math.floor(width * dpr);
@@ -89,30 +121,7 @@ export function Step1HeroWorld({ onReplaySequence }) {
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-
-    const getFigureMetrics = () => {
-      const figEl = figureBoxRef.current;
-      const secEl = sectionRef.current;
-      if (!figEl || !secEl) {
-        return {
-          cx: width * 0.5,
-          feetY: height * 0.78,
-          headY: height * 0.24,
-          figHeight: height * 0.54,
-        };
-      }
-      const secRect = secEl.getBoundingClientRect();
-      const figRect = figEl.getBoundingClientRect();
-      const cx = figRect.left - secRect.left + figRect.width * 0.5;
-      const topY = figRect.top - secRect.top;
-      const figHeight = Math.max(120, figRect.height);
-      return {
-        cx,
-        feetY: topY + figHeight * 0.94,
-        headY: topY + figHeight * 0.085,
-        figHeight,
-      };
+      updateFigureMetrics();
     };
 
     const drawFlowingStream = (now, metrics, progress) => {
@@ -152,8 +161,10 @@ export function Step1HeroWorld({ onReplaySequence }) {
         ctx.strokeStyle = `rgba(${strand.color}, ${(strand.alpha * fadeTrail).toFixed(3)})`;
         ctx.lineWidth = strand.width;
         ctx.lineCap = 'round';
-        ctx.shadowColor = 'rgba(224, 32, 53, 0.85)';
-        ctx.shadowBlur = 18;
+        if (tier !== 'mobile') {
+          ctx.shadowColor = 'rgba(224, 32, 53, 0.85)';
+          ctx.shadowBlur = 14;
+        }
         ctx.stroke();
       });
 
@@ -258,7 +269,7 @@ export function Step1HeroWorld({ onReplaySequence }) {
         ctx.fill();
       }
 
-      const metrics = getFigureMetrics();
+      const metrics = cachedMetrics;
       const { flowProgress, flowActive, burstProgress } = animStateRef.current;
 
       // 2. Slower flowing energy stream from feet -> head
