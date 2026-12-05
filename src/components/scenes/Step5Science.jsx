@@ -14,65 +14,78 @@ const SCIENCE_COLLECTIONS = [
     code: 'SCI // 01',
     title: 'MATHEMATICS',
     formula: 'e^{iπ} + 1 = 0',
-    detail: 'Geometric proofs, calculus & ancient manuscripts',
+    detail: 'Logic. Numbers. Infinite possibilities.',
     archiveSummary: 'From Euclid and Aryabhata to Euler—humanity translated nature’s symmetries into timeless symbolic proofs.',
-    x: 58,
-    y: 19,
-    mx: 26,
-    my: 45,
-    collapseAt: 0.34,
+    x: 54,
+    y: 34,
+    mx: 28,
+    my: 52,
+    collapseAt: 0.3,
   },
   {
     id: 'physics',
     code: 'SCI // 02',
     title: 'PHYSICS',
     formula: 'E = mc² • ∇×E = -∂B/∂t',
-    detail: 'Spacetime fields, energy states & cosmic laws',
+    detail: 'Understand the laws of the universe.',
     archiveSummary: 'Laws of motion, electromagnetism, and relativity once unified matter, light, and spacetime under human reason.',
-    x: 82,
-    y: 18,
-    mx: 74,
-    my: 45,
-    collapseAt: 0.44,
+    x: 70,
+    y: 34,
+    mx: 72,
+    my: 52,
+    collapseAt: 0.39,
   },
   {
-    id: 'medicine',
+    id: 'astronomy',
     code: 'SCI // 03',
-    title: 'MEDICINE & BIOLOGY',
-    formula: 'ATCG // 3.2×10⁹ BP',
-    detail: 'Human anatomy, cellular maps & medical records',
-    archiveSummary: 'Microscopy, anatomical atlases, and genetic sequences traced the fragile architecture of living cells.',
-    x: 58,
-    y: 59,
-    mx: 26,
-    my: 59,
-    collapseAt: 0.54,
+    title: 'SPACE & ASTRONOMY',
+    formula: 'H₀ ≈ 70 km/s/Mpc',
+    detail: 'Explore beyond limits.',
+    archiveSummary: 'Celestial charts, telescopes, and orbital mechanics carried human sight across distant galaxies.',
+    x: 86,
+    y: 34,
+    mx: 28,
+    my: 65,
+    collapseAt: 0.48,
   },
   {
     id: 'engineering',
     code: 'SCI // 04',
     title: 'ENGINEERING & INVENTIONS',
     formula: 'η = W_out / Q_in',
-    detail: 'Mechanical turbines, circuits & machine blueprints',
+    detail: 'Turn ideas into reality.',
     archiveSummary: 'Precision engines, optical instruments, and distributed computation transformed raw theory into working machines.',
-    x: 82,
-    y: 58,
-    mx: 74,
-    my: 59,
-    collapseAt: 0.64,
+    x: 54,
+    y: 62,
+    mx: 72,
+    my: 65,
+    collapseAt: 0.57,
   },
   {
-    id: 'astronomy',
+    id: 'medicine',
     code: 'SCI // 05',
-    title: 'SPACE & ASTRONOMY',
-    formula: 'H₀ ≈ 70 km/s/Mpc',
-    detail: 'Star charts, planetary orbits & deep-sky observatories',
-    archiveSummary: 'Celestial charts, telescopes, and orbital mechanics carried human sight across distant galaxies.',
+    title: 'MEDICINE & BIOLOGY',
+    formula: 'ATCG // 3.2×10⁹ BP',
+    detail: 'Life. Science. Hope.',
+    archiveSummary: 'Microscopy, anatomical atlases, and genetic sequences traced the fragile architecture of living cells.',
     x: 70,
-    y: 38,
-    mx: 50,
-    my: 73,
-    collapseAt: 0.74,
+    y: 62,
+    mx: 28,
+    my: 78,
+    collapseAt: 0.66,
+  },
+  {
+    id: 'chemistry',
+    code: 'SCI // 06',
+    title: 'CHEMISTRY',
+    formula: 'PV = nRT • ΔG = ΔH - TΔS',
+    detail: 'Discover the building blocks of matter.',
+    archiveSummary: 'From ancient alchemy to the periodic table—chemistry decoded how atoms bond into stars, oceans, and life.',
+    x: 86,
+    y: 62,
+    mx: 72,
+    my: 78,
+    collapseAt: 0.75,
   },
 ];
 
@@ -95,57 +108,105 @@ function HologramDiagram({ id }) {
   if (id === 'math') {
     return (
       <svg className="holo-diagram-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
-        <rect x="14" y="10" width="92" height="64" stroke="rgba(191,195,201,0.34)" strokeWidth="0.9" strokeDasharray="3 3" />
-        <path d="M14 74 C14 34 46 10 82 10 C98 10 106 20 106 34 C106 46 96 54 84 54 C76 54 70 48 70 40 C70 35 74 31 79 31" stroke="#E02035" strokeWidth="1.4" />
-        <polygon points="24,62 66,62 66,22" stroke="#F2F0ED" strokeOpacity="0.68" strokeWidth="1" />
-        <circle cx="66" cy="42" r="14" stroke="rgba(224,32,53,0.65)" strokeWidth="0.9" strokeDasharray="2 2" />
+        {/* Precision Draftsman Set-Square Triangle & Geometry Cutout */}
+        <polygon
+          points="24,68 92,68 92,16"
+          stroke="#F2F0ED"
+          strokeOpacity="0.88"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+        />
+        <polygon
+          points="45,58 80,58 80,31"
+          stroke="#E02035"
+          strokeWidth="1.35"
+          strokeLinejoin="round"
+        />
+        {/* Fine Ruler Graduations Along Hypotenuse */}
+        <path
+          d="M36 59 L40 63 M47 50 L51 54 M58 42 L62 46 M69 33 L73 37 M80 25 L84 29"
+          stroke="#E02035"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+        <path d="M92 42 C102 42 106 54 96 68" stroke="rgba(224,32,53,0.65)" strokeWidth="1.15" />
       </svg>
     );
   }
   if (id === 'physics') {
     return (
       <svg className="holo-diagram-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
-        <ellipse cx="60" cy="42" rx="44" ry="15" transform="rotate(-24 60 42)" stroke="rgba(224,32,53,0.75)" strokeWidth="1.15" />
-        <ellipse cx="60" cy="42" rx="44" ry="15" transform="rotate(24 60 42)" stroke="rgba(242,240,237,0.55)" strokeWidth="1" />
-        <ellipse cx="60" cy="42" rx="44" ry="15" transform="rotate(90 60 42)" stroke="rgba(191,195,201,0.35)" strokeWidth="0.9" strokeDasharray="3 3" />
-        <circle cx="60" cy="42" r="5" fill="#E02035" />
-        <circle cx="93" cy="28" r="2.3" fill="#F2F0ED" />
-        <circle cx="28" cy="57" r="2.3" fill="#E02035" />
+        <ellipse cx="60" cy="42" rx="34" ry="12.5" transform="rotate(-30 60 42)" stroke="#E02035" strokeWidth="1.4" />
+        <ellipse cx="60" cy="42" rx="34" ry="12.5" transform="rotate(30 60 42)" stroke="#F2F0ED" strokeOpacity="0.82" strokeWidth="1.25" />
+        <ellipse cx="60" cy="42" rx="34" ry="12.5" transform="rotate(90 60 42)" stroke="rgba(224,32,53,0.72)" strokeWidth="1.2" />
+        <circle cx="60" cy="42" r="4.5" fill="#E02035" />
+        <circle cx="88" cy="26" r="2.3" fill="#F2F0ED" />
+        <circle cx="32" cy="58" r="2.3" fill="#E02035" />
       </svg>
     );
   }
   if (id === 'medicine') {
     return (
       <svg className="holo-diagram-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
-        <path d="M20 18 C40 18 40 66 60 66 C80 66 80 18 100 18" stroke="#E02035" strokeWidth="1.35" />
-        <path d="M20 66 C40 66 40 18 60 18 C80 18 80 66 100 66" stroke="rgba(242,240,237,0.62)" strokeWidth="1.1" />
-        <line x1="30" y1="26" x2="30" y2="58" stroke="rgba(191,195,201,0.45)" strokeWidth="0.9" />
-        <line x1="60" y1="22" x2="60" y2="62" stroke="rgba(224,32,53,0.55)" strokeWidth="0.9" />
-        <line x1="90" y1="26" x2="90" y2="58" stroke="rgba(191,195,201,0.45)" strokeWidth="0.9" />
-        <polyline points="12,42 38,42 45,28 52,54 60,34 66,42 108,42" stroke="#E02035" strokeWidth="1.1" strokeOpacity="0.85" />
+        {/* Vertical / Tilted DNA Double Helix */}
+        <g transform="rotate(34 60 42)">
+          <path d="M36 16 C36 30 84 30 84 42 C84 54 36 54 36 68" stroke="#E02035" strokeWidth="1.65" strokeLinecap="round" />
+          <path d="M84 16 C84 30 36 30 36 42 C36 54 84 54 84 68" stroke="#F2F0ED" strokeOpacity="0.82" strokeWidth="1.4" strokeLinecap="round" />
+          <line x1="42" y1="22" x2="78" y2="22" stroke="rgba(242,240,237,0.65)" strokeWidth="1.1" />
+          <line x1="46" y1="30" x2="74" y2="30" stroke="rgba(224,32,53,0.75)" strokeWidth="1.1" />
+          <line x1="46" y1="54" x2="74" y2="54" stroke="rgba(224,32,53,0.75)" strokeWidth="1.1" />
+          <line x1="42" y1="62" x2="78" y2="62" stroke="rgba(242,240,237,0.65)" strokeWidth="1.1" />
+        </g>
       </svg>
     );
   }
   if (id === 'engineering') {
     return (
       <svg className="holo-diagram-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
-        <circle cx="48" cy="44" r="19" stroke="#E02035" strokeWidth="1.3" strokeDasharray="5 3" />
-        <circle cx="48" cy="44" r="9" stroke="#F2F0ED" strokeOpacity="0.7" strokeWidth="1" />
-        <circle cx="84" cy="34" r="13" stroke="rgba(242,240,237,0.6)" strokeWidth="1.1" strokeDasharray="4 2.5" />
-        <circle cx="84" cy="34" r="4" fill="#E02035" />
-        <path d="M16 70 L104 70 M24 14 L98 14" stroke="rgba(191,195,201,0.28)" strokeWidth="0.8" />
-        <line x1="48" y1="16" x2="48" y2="72" stroke="rgba(224,32,53,0.3)" strokeWidth="0.8" strokeDasharray="2 2" />
+        {/* Large Precision Spur Gear */}
+        <g transform="translate(46, 48)">
+          <circle cx="0" cy="0" r="19" stroke="#E02035" strokeWidth="3.8" strokeDasharray="4.6 3.9" />
+          <circle cx="0" cy="0" r="14.5" stroke="#F2F0ED" strokeOpacity="0.86" strokeWidth="1.35" />
+          <circle cx="0" cy="0" r="6" stroke="#E02035" strokeWidth="1.5" />
+          <circle cx="0" cy="0" r="2" fill="#F2F0ED" />
+        </g>
+        {/* Meshed Secondary Pinion Gear */}
+        <g transform="translate(76, 26)">
+          <circle cx="0" cy="0" r="12" stroke="#F2F0ED" strokeOpacity="0.84" strokeWidth="3" strokeDasharray="3.6 3.2" />
+          <circle cx="0" cy="0" r="8.5" stroke="#E02035" strokeWidth="1.25" />
+          <circle cx="0" cy="0" r="3" fill="#E02035" />
+        </g>
+      </svg>
+    );
+  }
+  if (id === 'chemistry') {
+    return (
+      <svg className="holo-diagram-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
+        {/* Erlenmeyer Lab Flask + Bubbling Solution */}
+        <path
+          d="M52 14 H68 M54 14 V32 L36 66 C34.5 69 36.8 72 40 72 H80 C83.2 72 85.5 69 84 66 L66 32 V14"
+          stroke="#F2F0ED"
+          strokeOpacity="0.88"
+          strokeWidth="1.45"
+          strokeLinejoin="round"
+        />
+        <path d="M41 56 Q52 51 60 55 T79 56 L82.5 66 C83 68 81.5 70 79 70 H41 C38.5 70 37 68 37.5 66 Z" fill="rgba(224,32,53,0.22)" stroke="#E02035" strokeWidth="1.25" />
+        <circle cx="52" cy="61" r="2.2" fill="#E02035" />
+        <circle cx="64" cy="63" r="1.8" fill="#F2F0ED" />
+        <circle cx="60" cy="45" r="2" stroke="#E02035" strokeWidth="1.1" />
+        <circle cx="56" cy="24" r="1.5" fill="#E02035" />
       </svg>
     );
   }
   return (
     <svg className="holo-diagram-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
-      <circle cx="60" cy="42" r="28" stroke="rgba(191,195,201,0.35)" strokeWidth="0.9" strokeDasharray="3 3" />
-      <ellipse cx="60" cy="42" rx="46" ry="16" transform="rotate(-14 60 42)" stroke="#E02035" strokeWidth="1.2" />
-      <circle cx="60" cy="42" r="6" fill="#E02035" />
-      <circle cx="96" cy="33" r="2.8" fill="#F2F0ED" />
-      <circle cx="30" cy="54" r="2.2" fill="#BFC3C9" />
-      <polyline points="20,22 44,18 68,28 96,18" stroke="rgba(242,240,237,0.45)" strokeWidth="0.8" strokeDasharray="2 2" />
+      {/* Space & Astronomy Ringed Planet + Starry Horizon */}
+      <circle cx="60" cy="42" r="18" fill="rgba(181,18,38,0.16)" stroke="#F2F0ED" strokeOpacity="0.88" strokeWidth="1.4" />
+      <ellipse cx="60" cy="43" rx="38" ry="10.5" transform="rotate(-18 60 43)" stroke="#E02035" strokeWidth="1.5" />
+      <path d="M46 37 C54 31 66 31 73 37" stroke="rgba(224,32,53,0.68)" strokeWidth="1.1" strokeLinecap="round" />
+      <circle cx="24" cy="24" r="1.6" fill="#F2F0ED" />
+      <circle cx="95" cy="22" r="2" fill="#E02035" />
+      <circle cx="92" cy="64" r="1.5" fill="#F2F0ED" />
     </svg>
   );
 }
@@ -918,11 +979,9 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
           </svg>
         </div>
 
-        {/* Five Floating Scientific Collections (Immersive Holographic Projections, Not Cards) */}
+        {/* Six Rectangular Archival Subject Cards (3-column x 2-row grid on right) */}
         <div className="holo-collections-field">
           {SCIENCE_COLLECTIONS.map((col, idx) => {
-            const leftPos = tier === 'mobile' ? col.mx : col.x;
-            const topPos = tier === 'mobile' ? col.my : col.y;
             const isCollapsed = collapsedIds.includes(col.id);
             const isInspected = inspectedIds.includes(col.id);
             const isZoomTarget = activeSubject?.id === col.id;
@@ -934,26 +993,23 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
                   if (el) holoRefs.current[col.id] = el;
                 }}
                 type="button"
-                className={`science-holo ${isZoomTarget ? 'science-holo--unstable' : ''} ${
+                className={`science-holo ${isZoomTarget ? 'science-holo--selected' : ''} ${
                   isInspected ? 'science-holo--inspected' : ''
                 } ${isCollapsed ? 'science-holo--collapsed' : ''}`}
                 style={{
-                  left: `${leftPos}%`,
-                  top: `${topPos}%`,
-                  '--holo-delay': `${(idx * 0.65).toFixed(2)}s`,
+                  '--holo-delay': `${(idx * 0.45).toFixed(2)}s`,
                 }}
                 onClick={() => handleHoloInspect(col, idx)}
                 disabled={isCollapsed || inspectPhase !== 'idle'}
                 aria-label={`Inspect ${col.title} scientific record in laboratory`}
               >
                 <span className="holo-reticle" aria-hidden="true" />
-                <span className="holo-code">
-                  {isInspected ? `${col.code} // LOST` : col.code}
-                </span>
-                <HologramDiagram id={col.id} />
+                <div className="holo-icon-wrap">
+                  <HologramDiagram id={col.id} />
+                </div>
                 <span className="holo-title">{col.title}</span>
-                <span className="holo-formula">{col.formula}</span>
                 <span className="holo-detail">{col.detail}</span>
+                {isInspected && <span className="holo-inspected-tag">SIGNAL LOST</span>}
               </button>
             );
           })}

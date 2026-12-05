@@ -92,111 +92,151 @@
 }
 
 /* ==========================================================================
-   FIVE FLOATING HOLOGRAPHIC SCIENTIFIC COLLECTIONS (NOT CARDS)
+   SIX RECTANGULAR ARCHIVAL SCIENTIFIC SUBJECT CARDS (3 x 2 GRID ON RIGHT)
    ========================================================================== */
 .holo-collections-field {
   position: absolute;
-  inset: 0;
+  right: clamp(1.5rem, 3.8vw, 3.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(460px, 49vw, 720px);
   z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.35vw, 1.15rem);
+  align-items: stretch;
   pointer-events: none;
 }
 
 .science-holo {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  width: clamp(150px, 14.5vw, 208px);
-  padding: 0.6rem 0.7rem;
+  position: relative;
+  width: 100%;
+  min-height: clamp(168px, 21vh, 212px);
+  padding: clamp(0.85rem, 1.4vw, 1.2rem) clamp(0.75rem, 1.1vw, 1rem);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   text-align: center;
-  gap: 0.2rem;
+  gap: 0.42rem;
   background: radial-gradient(
-    ellipse at center,
-    rgba(27, 27, 31, 0.52) 0%,
-    rgba(8, 8, 8, 0.14) 76%,
-    transparent 100%
+    ellipse at 50% 35%,
+    rgba(38, 12, 16, 0.72) 0%,
+    rgba(12, 8, 10, 0.86) 82%
   );
-  border: 1px solid rgba(181, 18, 38, 0.28);
-  border-radius: var(--radius-sharp);
+  border: 1px solid rgba(224, 32, 53, 0.52);
+  border-radius: 6px;
+  box-shadow:
+    0 0 18px rgba(181, 18, 38, 0.16),
+    inset 0 0 14px rgba(181, 18, 38, 0.1);
   pointer-events: auto;
   cursor: pointer;
-  animation: holoFloat 7.5s ease-in-out infinite;
-  animation-delay: var(--holo-delay, 0s);
-  transition: border-color 280ms ease, box-shadow 280ms ease, transform 280ms ease;
+  transition:
+    border-color 260ms var(--ease-cinematic),
+    box-shadow 260ms var(--ease-cinematic),
+    background 260ms var(--ease-cinematic),
+    transform 260ms var(--ease-cinematic);
 }
 
 .holo-reticle {
   position: absolute;
-  inset: -4px;
-  border-top: 1px solid rgba(224, 32, 53, 0.55);
-  border-bottom: 1px solid rgba(191, 195, 201, 0.32);
+  inset: 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(224, 32, 53, 0.16);
   pointer-events: none;
-  opacity: 0.6;
+  transition: border-color 260ms var(--ease-cinematic);
 }
 
-.holo-code {
-  font-family: var(--font-mono);
-  font-size: 0.52rem;
-  letter-spacing: 0.2em;
-  color: var(--accent-dramatic);
+.holo-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(50px, 6.2vh, 66px);
+  margin-bottom: 0.1rem;
 }
 
 .holo-diagram-svg {
-  width: 100%;
-  max-width: 122px;
-  height: auto;
-  margin: 0.15rem 0;
-  filter: drop-shadow(0 0 10px rgba(224, 32, 53, 0.25));
+  width: auto;
+  height: 100%;
+  max-width: 96px;
+  filter: drop-shadow(0 0 8px rgba(224, 32, 53, 0.35));
+  transition: transform 260ms var(--ease-cinematic), filter 260ms var(--ease-cinematic);
 }
 
 .holo-title {
   font-family: var(--font-display);
-  font-size: clamp(0.84rem, 1.05vw, 1.02rem);
-  font-weight: 500;
+  font-size: clamp(0.86rem, 1.08vw, 1.05rem);
+  font-weight: 600;
   letter-spacing: 0.08em;
-  color: var(--text-primary);
-}
-
-.holo-formula {
-  font-family: var(--font-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.06em;
-  color: var(--accent-dramatic);
+  line-height: 1.22;
+  color: #f4efe6;
+  transition: color 240ms ease;
 }
 
 .holo-detail {
-  font-size: 0.64rem;
-  line-height: 1.35;
-  color: var(--text-secondary);
+  max-width: 24ch;
+  font-family: var(--font-body);
+  font-size: clamp(0.68rem, 0.78vw, 0.76rem);
+  line-height: 1.38;
+  color: rgba(214, 210, 206, 0.8);
 }
 
-.science-holo:not(:disabled):hover,
-.science-holo--unstable,
-.science-holo[data-unstable='true'] {
-  border-color: rgba(224, 32, 53, 0.88);
+.holo-inspected-tag {
+  margin-top: 0.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.48rem;
+  letter-spacing: 0.16em;
+  color: #ff6b78;
+}
+
+.science-holo:not(:disabled):hover {
+  border-color: rgba(255, 76, 94, 0.92);
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    rgba(110, 18, 30, 0.56) 0%,
+    rgba(16, 9, 11, 0.9) 85%
+  );
   box-shadow:
-    0 0 26px rgba(224, 32, 53, 0.36),
-    inset 0 0 16px rgba(181, 18, 38, 0.22);
+    0 0 28px rgba(224, 32, 53, 0.38),
+    inset 0 0 22px rgba(224, 32, 53, 0.2);
+  transform: translateY(-3px);
 }
 
-.science-holo--unstable .holo-title,
+.science-holo:not(:disabled):hover .holo-reticle {
+  border-color: rgba(255, 92, 108, 0.42);
+}
+
+.science-holo:not(:disabled):hover .holo-diagram-svg {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 12px rgba(224, 32, 53, 0.65));
+}
+
+.science-holo--selected,
+.science-holo[data-unstable='true'] {
+  border-color: #ff4757;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    rgba(148, 20, 36, 0.62) 0%,
+    rgba(16, 9, 11, 0.92) 86%
+  );
+  box-shadow:
+    0 0 32px rgba(224, 32, 53, 0.5),
+    inset 0 0 24px rgba(224, 32, 53, 0.28);
+}
+
+.science-holo--selected .holo-title,
 .science-holo[data-unstable='true'] .holo-title {
-  color: var(--accent-dramatic);
+  color: #ffd7c8;
 }
 
 .science-holo--inspected {
-  border-color: rgba(224, 32, 53, 0.56);
+  border-color: rgba(224, 32, 53, 0.72);
   background: radial-gradient(
     ellipse at center,
-    rgba(181, 18, 38, 0.22) 0%,
-    rgba(8, 8, 8, 0.25) 78%,
-    transparent 100%
+    rgba(95, 16, 26, 0.48) 0%,
+    rgba(12, 8, 10, 0.88) 84%
   );
-}
-
-.science-holo--inspected .holo-code {
-  color: var(--text-primary);
 }
 
 .science-holo--collapsed {
@@ -813,15 +853,31 @@
     line-height: 1.42;
   }
 
+  .holo-collections-field {
+    left: 0.85rem;
+    right: 0.85rem;
+    top: auto;
+    bottom: 4.1rem;
+    transform: none;
+    width: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.48rem;
+  }
+
   .science-holo {
-    width: clamp(134px, 42vw, 166px);
-    padding: 0.34rem 0.4rem;
-    gap: 0.1rem;
+    min-height: 92px;
+    padding: 0.5rem 0.45rem;
+    gap: 0.18rem;
+    border-radius: 5px;
+  }
+
+  .holo-icon-wrap {
+    height: 30px;
+    margin-bottom: 0;
   }
 
   .holo-diagram-svg {
-    max-width: 58px;
-    max-height: 38px;
+    max-width: 46px;
   }
 
   .holo-title {
@@ -829,9 +885,9 @@
     line-height: 1.15;
   }
 
-  .holo-formula,
   .holo-detail {
-    display: none;
+    font-size: 0.56rem;
+    line-height: 1.2;
   }
 
   .sci-zoom-frame {
@@ -872,16 +928,34 @@
 
 @media (min-width: 768px) and (max-width: 1023px) {
   .sci-copy-stack {
-    max-width: 31ch;
+    max-width: 28ch;
+  }
+
+  .holo-collections-field {
+    right: 1.5rem;
+    width: clamp(380px, 53vw, 540px);
+    gap: 0.6rem;
   }
 
   .science-holo {
-    width: clamp(146px, 20vw, 186px);
-    padding: 0.55rem 0.6rem;
+    min-height: 138px;
+    padding: 0.65rem 0.5rem;
+  }
+
+  .holo-icon-wrap {
+    height: 40px;
   }
 
   .holo-diagram-svg {
-    max-width: 92px;
+    max-width: 72px;
+  }
+
+  .holo-title {
+    font-size: 0.78rem;
+  }
+
+  .holo-detail {
+    font-size: 0.62rem;
   }
 }
 
