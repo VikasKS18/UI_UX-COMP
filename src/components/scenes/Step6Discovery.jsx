@@ -443,8 +443,8 @@ export function Step6Discovery({ isActiveChapter = false }) {
           start: 'top top',
           end: `+=${scrollLen}`,
           pin: '.discovery-pinned-stage',
-          scrub: 0.22,
-          anticipatePin: 0,
+          scrub: 0.25,
+          anticipatePin: 1,
           refreshPriority: 1,
           invalidateOnRefresh: true,
           onLeave: () => {
@@ -695,7 +695,7 @@ export function Step6Discovery({ isActiveChapter = false }) {
 
       mm.add('(min-width: 1024px)', () => setupCamera(3550));
       mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupCamera(2900));
-      mm.add('(max-width: 767px)', () => setupCamera(2450));
+      mm.add('(max-width: 767px)', () => setupCamera(1450));
 
       return () => mm.revert();
     }, section);
@@ -1073,6 +1073,18 @@ export function Step6Discovery({ isActiveChapter = false }) {
         {/* Layer 9: Dramatic Message & Highlighted Scroll Up Cue Through Door Opening */}
         <div className="discovery-text-stage">
           <p className="discovery-sole-text">BUT ONE PLACE REMAINED</p>
+          {reducedMotion && (
+            <button
+              type="button"
+              className="btn-sanctuary discovery-reduced-enter-btn"
+              onClick={() => {
+                playDoorPortal();
+                navigate('/collections');
+              }}
+            >
+              OPEN THE LIBRARY DOORS →
+            </button>
+          )}
         </div>
         <p className="discovery-scroll-hint">
           Scroll up <span className="scroll-arrow-up" aria-hidden="true">↑</span>

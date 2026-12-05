@@ -1,0 +1,1099 @@
+/* ==========================================================================
+   INSIDE THE LIBRARY: 360-DEGREE ROTATING ANTIQUE BOOK UNIVERSE
+   Warm wooden library depth, antique bindings, weathered damaged parchment,
+   and single forgotten memory fragment emergence on page turn.
+   ========================================================================== */
+
+.hero-universe-shell--orbit {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  touch-action: pan-y;
+  user-select: none;
+  overflow: hidden;
+}
+
+.hero-universe-shell--orbit .universe-perspective-stage {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: clamp(270px, 48svh, 390px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1250px;
+  perspective-origin: 50% 44%;
+  pointer-events: auto;
+  cursor: grab;
+  transition: opacity 420ms ease, transform 520ms var(--ease-cinematic);
+}
+
+.hero-universe-shell--orbit.hero-universe-shell--dragging .universe-perspective-stage {
+  cursor: grabbing;
+}
+
+.hero-universe-shell--orbit.hero-universe-shell--reading .universe-perspective-stage {
+  opacity: 0.22;
+  transform: translate(-50%, -50%) scale(0.94);
+  pointer-events: none;
+}
+
+.universe-orbit-rings {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: min(98vw, 960px);
+  height: auto;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 1;
+  filter: drop-shadow(0 0 12px rgba(245, 203, 120, 0.35));
+}
+
+.orbit-trail-spark {
+  animation: orbitSparkTwinkle 2.8s ease-in-out infinite alternate;
+}
+
+.orbit-trail-spark--2 {
+  animation-delay: 1.4s;
+}
+
+@keyframes orbitSparkTwinkle {
+  0% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.universe-ring {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-15deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.universe-book-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin-left: -79px;
+  margin-top: -107px;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+  pointer-events: auto;
+}
+
+/* Large Realistic 3D Antique Hardcover Volume */
+.universe-antique-book {
+  position: relative;
+  width: 158px;
+  height: 214px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  transform-style: preserve-3d;
+  animation: bookHoverBob 6.2s ease-in-out infinite;
+  animation-delay: var(--book-bob-delay, 0s);
+  transition: transform 280ms var(--ease-cinematic), filter 280ms ease;
+  cursor: pointer;
+}
+
+@keyframes bookHoverBob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+.hero-universe-shell--dragging .universe-antique-book {
+  animation-play-state: paused;
+}
+
+.book-cover-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 0.78rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  background:
+    radial-gradient(circle at 50% 44%, rgba(245, 203, 120, 0.14) 0%, transparent 62%),
+    var(--book-cover-bg);
+  border: 1.5px solid var(--book-rim, rgba(245, 203, 120, 0.72));
+  border-radius: 3px 7px 7px 3px;
+  box-shadow:
+    0 22px 42px rgba(0, 0, 0, 0.9),
+    0 0 26px rgba(245, 203, 120, 0.24),
+    inset 0 1px 1px rgba(255, 236, 179, 0.42),
+    inset 0 0 24px rgba(0, 0, 0, 0.68);
+  transition: box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.universe-book-slot--front .book-cover-face {
+  border-color: #ffe3a3;
+  box-shadow:
+    0 26px 48px rgba(0, 0, 0, 0.94),
+    0 0 42px rgba(245, 203, 120, 0.42),
+    inset 0 1px 2px rgba(255, 244, 212, 0.56),
+    inset 0 0 22px rgba(245, 203, 120, 0.18);
+}
+
+.universe-antique-book:hover {
+  transform: translateY(-7px) scale(1.045);
+}
+
+.universe-antique-book:hover .book-cover-face {
+  border-color: #ffe8b8;
+  box-shadow:
+    0 28px 50px rgba(0, 0, 0, 0.96),
+    0 0 46px rgba(245, 203, 120, 0.52),
+    inset 0 0 24px rgba(245, 203, 120, 0.24);
+}
+
+/* Raised Ribbed Antique Leather Spine */
+.book-spine {
+  position: absolute;
+  left: -16px;
+  top: 2px;
+  bottom: 2px;
+  width: 18px;
+  border-radius: 5px 0 0 5px;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 28px,
+      rgba(245, 203, 120, 0.55) 29px,
+      rgba(22, 10, 6, 0.8) 32px,
+      transparent 34px
+    ),
+    linear-gradient(
+      to right,
+      #100705 0%,
+      #3b1c12 36%,
+      rgba(245, 203, 120, 0.34) 52%,
+      #220f0a 78%,
+      #0b0504 100%
+    );
+  border-left: 1px solid rgba(245, 203, 120, 0.45);
+  box-shadow: -4px 4px 12px rgba(0, 0, 0, 0.72);
+}
+
+/* Thick Aged Vellum Fore-Edge & Bottom Page Block */
+.book-pages-edge {
+  position: absolute;
+  right: -11px;
+  top: 5px;
+  bottom: 5px;
+  width: 12px;
+  border-radius: 0 3px 3px 0;
+  background: repeating-linear-gradient(
+    to right,
+    #ebd8af 0px,
+    #ebd8af 1px,
+    #9f824e 2px
+  );
+  border-right: 1.5px solid rgba(255, 226, 162, 0.65);
+  box-shadow: 2px 0 10px rgba(245, 203, 120, 0.22);
+}
+
+.book-pages-bottom {
+  position: absolute;
+  left: -10px;
+  right: -8px;
+  bottom: -7px;
+  height: 8px;
+  border-radius: 0 0 4px 4px;
+  background: repeating-linear-gradient(
+    to bottom,
+    #d6be90 0px,
+    #d6be90 1px,
+    #866a3c 2px
+  );
+  border-bottom: 1px solid rgba(245, 203, 120, 0.48);
+  opacity: 0.92;
+}
+
+.book-corner-border {
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(245, 203, 120, 0.48);
+  box-shadow: inset 0 0 0 2px rgba(18, 9, 6, 0.75), inset 0 0 0 3px rgba(245, 203, 120, 0.24);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.book-filigree {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: #f5cb78;
+  border-style: solid;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.book-filigree--tl {
+  top: 5px;
+  left: 5px;
+  border-width: 1.8px 0 0 1.8px;
+}
+
+.book-filigree--tr {
+  top: 5px;
+  right: 5px;
+  border-width: 1.8px 1.8px 0 0;
+}
+
+.book-filigree--bl {
+  bottom: 5px;
+  left: 5px;
+  border-width: 0 0 1.8px 1.8px;
+}
+
+.book-filigree--br {
+  bottom: 5px;
+  right: 5px;
+  border-width: 0 1.8px 1.8px 0;
+}
+
+.book-vol-label {
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.22em;
+  color: var(--book-accent, #f5cb78);
+}
+
+.book-crest-svg {
+  width: 62px;
+  height: 62px;
+  margin: 0.15rem 0;
+  filter: drop-shadow(0 0 10px rgba(245, 203, 120, 0.5));
+}
+
+.book-cover-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.08;
+  color: #fff3da;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 0 14px rgba(245, 203, 120, 0.32);
+  text-align: center;
+}
+
+.book-cover-sub {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  line-height: 1.25;
+  color: rgba(235, 224, 204, 0.78);
+  text-align: center;
+}
+
+/* ==========================================================================
+   3D OPENING BOOK READER — DAMAGED EMPTY PARCHMENT & FORGOTTEN MEMORY
+   ========================================================================== */
+.book-reader-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: calc(var(--hud-height) + 1rem) 1rem 1.25rem;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(22, 12, 8, 0.86) 0%,
+    rgba(8, 4, 3, 0.95) 82%
+  );
+  animation: readerBackdropIn 260ms var(--ease-cinematic) both;
+  transition: opacity 280ms ease;
+}
+
+.book-reader-backdrop--closing {
+  opacity: 0;
+}
+
+@keyframes readerBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.book-reader-stage {
+  position: relative;
+  margin: auto 0;
+  width: min(94vw, 760px);
+  height: min(76svh, 510px);
+  display: flex;
+  flex-direction: column;
+  perspective: 1800px;
+  transform: scale(0.88) translateY(14px);
+  transition: transform 360ms var(--ease-cinematic);
+}
+
+.book-reader-stage--open {
+  transform: scale(1) translateY(0);
+}
+
+.codex-stage-topbar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  flex-shrink: 0;
+}
+
+.codex-stage-title {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #f5cb78;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+.codex-floating-close-btn {
+  position: relative;
+  z-index: 26;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.38rem 0.95rem;
+  border: 1px solid rgba(245, 203, 120, 0.78);
+  border-radius: var(--radius-sharp);
+  background: linear-gradient(135deg, rgba(158, 28, 43, 0.92), rgba(74, 14, 20, 0.95));
+  color: #fff4de;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.7), 0 0 18px rgba(224, 32, 53, 0.36);
+  transition: transform 180ms ease, background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.codex-floating-close-btn:hover {
+  border-color: #fff2cf;
+  background: linear-gradient(135deg, #c92a3d, #7a1420);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85), 0 0 24px rgba(245, 203, 120, 0.45);
+  transform: translateY(-1px);
+}
+
+.book-3d-codex {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  transform-style: preserve-3d;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.92);
+}
+
+.codex-closing-orb {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  margin-top: -13px;
+  border-radius: 50%;
+  z-index: 20;
+  pointer-events: none;
+  background: radial-gradient(circle, #fff8de 0%, #f5cb78 45%, rgba(201, 42, 61, 0.45) 80%, transparent 100%);
+  box-shadow: 0 0 36px rgba(245, 203, 120, 0.95);
+  animation: closingParticleRise 720ms var(--ease-cinematic) forwards;
+}
+
+@keyframes closingParticleRise {
+  0% {
+    transform: scale(0.4) translateY(20px);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.6) translateY(-10px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.25) translateY(-120px);
+    opacity: 0;
+  }
+}
+
+.codex-spread-left,
+.codex-spread-right {
+  position: relative;
+  height: 100%;
+  background: #23120c;
+  padding: 8px;
+}
+
+.codex-spread-left {
+  border-radius: 6px 0 0 6px;
+  border: 1px solid rgba(245, 203, 120, 0.42);
+  border-right: none;
+  opacity: 0;
+  transition: opacity 420ms ease 180ms;
+}
+
+.book-reader-stage--open .codex-spread-left {
+  opacity: 1;
+}
+
+.codex-spread-right {
+  border-radius: 0 6px 6px 0;
+  border: 1px solid rgba(245, 203, 120, 0.42);
+  border-left: 1px solid rgba(68, 42, 24, 0.7);
+}
+
+.codex-parchment-page {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  padding: clamp(1rem, 2.2vw, 1.65rem);
+  color: #2f1c11;
+}
+
+/* Weathered, Stained, Partially Empty Aged Parchment Spreads */
+.codex-parchment-damaged::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 82%, rgba(92, 54, 24, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 86% 18%, rgba(64, 34, 16, 0.18) 0%, transparent 40%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 28px,
+      rgba(122, 86, 46, 0.08) 29px
+    );
+}
+
+.codex-parchment-page--left {
+  background: linear-gradient(
+    to right,
+    #d9c39a 0%,
+    #ead9b6 80%,
+    #bf9f6b 100%
+  );
+  border-radius: 3px 0 0 3px;
+  box-shadow: inset -14px 0 24px rgba(68, 42, 18, 0.25);
+}
+
+.codex-parchment-page--right {
+  background: linear-gradient(
+    to left,
+    #d9c39a 0%,
+    #ead9b6 80%,
+    #c1a16d 100%
+  );
+  border-radius: 0 3px 3px 0;
+  box-shadow: inset 14px 0 24px rgba(68, 42, 18, 0.25);
+}
+
+.parchment-burn-corner {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.parchment-burn-corner--tl {
+  top: 0;
+  left: 0;
+  background: radial-gradient(circle at 0 0, rgba(36, 18, 9, 0.48), transparent 72%);
+}
+
+.parchment-burn-corner--bl {
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(circle at 0 100%, rgba(36, 18, 9, 0.44), transparent 72%);
+}
+
+.parchment-burn-corner--tr {
+  top: 0;
+  right: 0;
+  background: radial-gradient(circle at 100% 0, rgba(36, 18, 9, 0.52), transparent 72%);
+}
+
+.parchment-burn-corner--br {
+  bottom: 0;
+  right: 0;
+  background: radial-gradient(circle at 100% 100%, rgba(36, 18, 9, 0.46), transparent 72%);
+}
+
+/* Realistic 3D Turning Page Leaf (Forward & Backward) */
+.codex-turning-leaf {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to left,
+    #efe1c1 0%,
+    #d8c296 85%,
+    #a88854 100%
+  );
+  transform-origin: left center;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: -8px 0 22px rgba(32, 18, 10, 0.28);
+}
+
+.codex-turning-leaf--next {
+  animation: codexLeafTurnNext 480ms var(--ease-cinematic) forwards;
+}
+
+.codex-turning-leaf--prev {
+  animation: codexLeafTurnPrev 480ms var(--ease-cinematic) forwards;
+}
+
+@keyframes codexLeafTurnNext {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 0.94;
+  }
+  55% {
+    transform: rotateY(-108deg);
+    opacity: 0.88;
+  }
+  100% {
+    transform: rotateY(-178deg);
+    opacity: 0;
+  }
+}
+
+@keyframes codexLeafTurnPrev {
+  0% {
+    transform: rotateY(-178deg);
+    opacity: 0.75;
+  }
+  50% {
+    transform: rotateY(-68deg);
+    opacity: 0.94;
+  }
+  100% {
+    transform: rotateY(0deg);
+    opacity: 0;
+  }
+}
+
+.codex-page-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.codex-left-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.codex-vol-badge {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.18em;
+  color: #7d1922;
+  font-weight: 600;
+}
+
+/* Forgotten Memory Illustration Gradual Emergence */
+.codex-memory-canvas {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.18;
+  filter: saturate(0.35);
+  transition: opacity 420ms ease, filter 460ms ease;
+}
+
+.codex-memory-canvas--visible {
+  opacity: 1;
+  filter: saturate(1.1);
+}
+
+.memory-frag-svg {
+  width: min(92%, 230px);
+  height: auto;
+}
+
+.memory-frag-svg--emerged .mem-ink-path {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 0;
+  animation: memInkReveal 1.3s ease-out both;
+}
+
+@keyframes memInkReveal {
+  from {
+    stroke-dashoffset: 280;
+    opacity: 0.2;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.memory-frag-svg--emerged .mem-glow-stroke,
+.memory-frag-svg--emerged .mem-glow-core {
+  filter: drop-shadow(0 0 6px rgba(217, 137, 38, 0.75));
+}
+
+.memory-frag-svg .mem-pigment-sun,
+.memory-frag-svg .mem-pigment-mountain,
+.memory-frag-svg .mem-pigment-river {
+  opacity: 0.28;
+  transition: opacity 1100ms ease;
+}
+
+.memory-frag-svg--emerged .mem-pigment-sun,
+.memory-frag-svg--emerged .mem-pigment-mountain,
+.memory-frag-svg--emerged .mem-pigment-river {
+  opacity: 0.95;
+}
+
+.memory-frag-svg--emerged .mem-flame {
+  filter: drop-shadow(0 0 10px rgba(245, 203, 120, 0.9));
+  animation: flameFlicker 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes flameFlicker {
+  from {
+    transform: scaleY(0.95);
+  }
+  to {
+    transform: scaleY(1.06);
+  }
+}
+
+.codex-left-actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.codex-close-btn {
+  position: relative;
+  z-index: 8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.42rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-radius: 2px;
+  border: 1px solid #6b2025;
+  background: rgba(139, 28, 38, 0.14);
+  color: #5b141a;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.codex-close-btn--compact {
+  display: none;
+}
+
+.codex-close-btn:hover {
+  background: #7c1821;
+  color: #fff3de;
+}
+
+/* Right Damaged Page — Single Sparse Forgotten Sentence Reveal */
+.codex-fragment-heading {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+  color: #7c1821;
+  font-weight: 600;
+}
+
+.codex-fragment-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 0.25rem;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 380ms ease, transform 380ms var(--ease-cinematic);
+}
+
+.codex-fragment-body--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.book-3d-codex--fading .codex-fragment-body,
+.book-3d-codex--fading .codex-memory-canvas {
+  opacity: 0 !important;
+  transition: opacity 280ms ease;
+}
+
+.codex-fragment-sentence {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.06rem, 1.7vw, 1.32rem);
+  line-height: 1.55;
+  color: #2b160d;
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 245, 224, 0.55);
+}
+
+.codex-page-turn-bar {
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px dashed rgba(108, 68, 34, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.codex-turn-btn {
+  position: relative;
+  z-index: 8;
+  min-height: 36px;
+  padding: 0.36rem 0.75rem;
+  border: 1px solid rgba(108, 68, 34, 0.48);
+  border-radius: 2px;
+  background: rgba(255, 248, 232, 0.58);
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #4b2816;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 200ms ease, border-color 200ms ease;
+}
+
+.codex-turn-btn:hover {
+  border-color: #7c1821;
+  background: rgba(139, 28, 38, 0.14);
+}
+
+.codex-page-count {
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.14em;
+  color: #6a4425;
+}
+
+/* Hinged 3D Cover */
+.codex-hinged-cover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg);
+  transition: transform 780ms var(--ease-cinematic);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.book-reader-stage--open .codex-hinged-cover {
+  transform: rotateY(-174deg);
+}
+
+.codex-cover-front,
+.codex-cover-back-marbled {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 3px 8px 8px 3px;
+}
+
+.codex-cover-front {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 1.4rem;
+  background: var(--book-cover-bg);
+  border: 1.5px solid var(--book-accent, #f5cb78);
+  box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.65);
+}
+
+.codex-cover-front .book-crest-svg {
+  width: 68px;
+  height: 68px;
+}
+
+.codex-front-title {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.08em;
+  color: #fff3dc;
+  text-align: center;
+}
+
+.codex-front-sub {
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  color: rgba(242, 232, 210, 0.78);
+}
+
+.codex-cover-back-marbled {
+  transform: rotateY(180deg);
+  background: linear-gradient(135deg, #2b1612, #462318);
+  border: 1px solid rgba(245, 203, 120, 0.32);
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .universe-book-slot {
+    margin-left: -66px;
+    margin-top: -90px;
+  }
+
+  .universe-antique-book {
+    width: 132px;
+    height: 180px;
+  }
+
+  .book-crest-svg {
+    width: 50px;
+    height: 50px;
+  }
+
+  .book-cover-title {
+    font-size: 0.94rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .hero-universe-shell--orbit .universe-perspective-stage {
+    top: 62%;
+    height: 225px;
+    perspective: 820px;
+  }
+
+  .universe-orbit-rings {
+    width: 118vw;
+    filter: none;
+    opacity: 0.82;
+  }
+
+  .universe-book-slot {
+    margin-left: -50px;
+    margin-top: -69px;
+  }
+
+  .universe-antique-book {
+    width: 100px;
+    height: 138px;
+  }
+
+  .book-spine {
+    left: -10px;
+    width: 11px;
+  }
+
+  .book-pages-edge {
+    right: -7px;
+    width: 8px;
+  }
+
+  .book-pages-bottom {
+    bottom: -5px;
+    height: 6px;
+  }
+
+  .book-crest-svg {
+    width: 36px;
+    height: 36px;
+    filter: none;
+  }
+
+  .book-cover-title {
+    font-size: 0.74rem;
+  }
+
+  .book-cover-sub {
+    display: none;
+  }
+
+  .book-reader-backdrop {
+    align-items: flex-start;
+    padding: calc(var(--hud-height) + 0.85rem) 0.75rem 1.25rem;
+  }
+
+  .book-reader-stage {
+    width: min(95vw, 440px);
+    height: auto;
+    max-height: none;
+    margin: auto 0;
+  }
+
+  .book-3d-codex {
+    grid-template-columns: 1fr;
+    flex: none;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .codex-stage-title {
+    font-size: 0.56rem;
+    letter-spacing: 0.14em;
+  }
+
+  .codex-floating-close-btn {
+    min-height: 34px;
+    padding: 0.34rem 0.78rem;
+    font-size: 0.54rem;
+  }
+
+  .codex-spread-left {
+    border-radius: 6px 6px 0 0;
+    border-right: 1px solid rgba(245, 203, 120, 0.42);
+    border-bottom: none;
+    height: auto;
+    padding: 6px 6px 3px;
+  }
+
+  .codex-spread-right {
+    border-radius: 0 0 6px 6px;
+    border-left: 1px solid rgba(245, 203, 120, 0.42);
+    border-top: 1px solid rgba(68, 42, 24, 0.55);
+    height: auto;
+    padding: 3px 6px 6px;
+  }
+
+  .codex-parchment-page {
+    overflow: visible;
+    padding: 0.8rem 0.85rem;
+  }
+
+  .codex-left-top {
+    margin-bottom: 0.45rem;
+    gap: 0.5rem;
+  }
+
+  .codex-vol-badge {
+    font-size: 0.52rem;
+    letter-spacing: 0.14em;
+  }
+
+  .codex-close-btn--compact {
+    display: inline-flex;
+    min-height: 32px;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.52rem;
+    flex-shrink: 0;
+  }
+
+  .codex-left-actions {
+    display: none;
+  }
+
+  .memory-frag-svg {
+    width: auto;
+    max-width: 190px;
+    max-height: 92px;
+  }
+
+  .codex-fragment-heading {
+    margin-bottom: 0.4rem;
+    font-size: 0.54rem;
+  }
+
+  .codex-fragment-body {
+    padding: 0.4rem 0.1rem 0.65rem;
+  }
+
+  .codex-fragment-sentence {
+    font-size: 0.98rem;
+    line-height: 1.48;
+  }
+
+  .codex-page-turn-bar {
+    padding-top: 0.6rem;
+    gap: 0.35rem;
+  }
+
+  .codex-turn-btn {
+    min-height: 38px;
+    padding: 0.38rem 0.65rem;
+    font-size: 0.5rem;
+    white-space: nowrap;
+  }
+
+  .codex-page-count {
+    font-size: 0.48rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .codex-hinged-cover {
+    width: 100%;
+  }
+
+  .book-reader-stage--open .codex-hinged-cover {
+    transform: rotateY(-174deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .universe-antique-book,
+  .orbit-trail-spark,
+  .universe-dust-mote,
+  .codex-turning-leaf,
+  .codex-hinged-cover,
+  .book-reader-stage,
+  .codex-closing-orb,
+  .memory-frag-svg--emerged .mem-ink-path,
+  .memory-frag-svg--emerged .mem-flame {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

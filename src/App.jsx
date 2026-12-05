@@ -15,7 +15,7 @@ import { Step6Discovery } from './components/scenes/Step6Discovery';
 import { SanctuaryLanding } from './components/scenes/SanctuaryLanding';
 
 gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.config({ ignoreMobileResize: true, syncInterval: 16 });
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 function StoryPage({ activeChapter, onChapterChange }) {
   const { setStoryStage } = useCinematicMusic();
@@ -62,6 +62,16 @@ function StoryPage({ activeChapter, onChapterChange }) {
       ScrollTrigger.refresh();
     }, 180);
 
+    let fontsCancelled = false;
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!fontsCancelled) {
+          ScrollTrigger.sort();
+          ScrollTrigger.refresh();
+        }
+      });
+    }
+
     let resizeTimer = null;
     const handleRefresh = () => {
       window.clearTimeout(resizeTimer);
@@ -71,10 +81,13 @@ function StoryPage({ activeChapter, onChapterChange }) {
       }, 220);
     };
     window.addEventListener('resize', handleRefresh, { passive: true });
+    window.addEventListener('orientationchange', handleRefresh, { passive: true });
 
     return () => {
+      fontsCancelled = true;
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleRefresh);
+      window.removeEventListener('orientationchange', handleRefresh);
       if (scrollRafId !== null) window.cancelAnimationFrame(scrollRafId);
       window.clearTimeout(syncTimer);
       window.clearTimeout(resizeTimer);

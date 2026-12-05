@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useCinematicMusic } from '../../audio/MusicContext';
@@ -80,7 +80,7 @@ const HANGING_PAPERS = Array.from({ length: 42 }, (_, i) => {
   };
 });
 
-function CrimsonDarkroomPhoto({ type, title }) {
+const CrimsonDarkroomPhoto = memo(function CrimsonDarkroomPhoto({ type, title }) {
   const gradId = useId();
 
   return (
@@ -219,7 +219,7 @@ function CrimsonDarkroomPhoto({ type, title }) {
       <line x1="204" y1="0" x2="204" y2="320" stroke="#080808" strokeOpacity="0.24" strokeWidth="1" />
     </svg>
   );
-}
+});
 
 export function Step3History({ isActiveChapter = false, resetSignal = 0 }) {
   const sectionRef = useRef(null);
@@ -248,7 +248,7 @@ export function Step3History({ isActiveChapter = false, resetSignal = 0 }) {
   const [roomDarkened, setRoomDarkened] = useState(false);
 
   const visibleHangingPapers = useMemo(() => {
-    if (tier === 'mobile') return HANGING_PAPERS.filter((p) => p.isMobile);
+    if (tier === 'mobile') return HANGING_PAPERS.filter((_, idx) => idx % 4 === 0);
     return HANGING_PAPERS;
   }, [tier]);
 
@@ -508,10 +508,10 @@ export function Step3History({ isActiveChapter = false, resetSignal = 0 }) {
       const artEl = photoArtworkRefs.current[photo.id];
       if (artEl) {
         gsap.to(artEl, {
-          filter: reducedMotion ? 'blur(12px)' : 'blur(22px)',
+          filter: reducedMotion || tier === 'mobile' ? 'blur(10px)' : 'blur(22px)',
           opacity: 0.14,
           scale: 1.07,
-          duration: reducedMotion ? 0.45 : 1.15,
+          duration: reducedMotion ? 0.45 : 1.05,
           ease: 'power2.in',
         });
       }

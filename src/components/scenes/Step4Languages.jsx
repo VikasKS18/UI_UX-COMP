@@ -17,7 +17,7 @@ const LANGUAGE_ENTRIES = [
     x: 43,
     y: 23,
     mx: 15,
-    my: 41,
+    my: 47,
     dissolveAt: 0.34,
     rtl: false,
   },
@@ -29,7 +29,7 @@ const LANGUAGE_ENTRIES = [
     x: 39,
     y: 44,
     mx: 39,
-    my: 41,
+    my: 47,
     dissolveAt: 0.4,
     rtl: false,
   },
@@ -41,7 +41,7 @@ const LANGUAGE_ENTRIES = [
     x: 42,
     y: 69,
     mx: 64,
-    my: 41,
+    my: 47,
     dissolveAt: 0.46,
     rtl: false,
   },
@@ -53,7 +53,7 @@ const LANGUAGE_ENTRIES = [
     x: 59,
     y: 17,
     mx: 86,
-    my: 41,
+    my: 47,
     dissolveAt: 0.52,
     rtl: false,
   },
@@ -65,7 +65,7 @@ const LANGUAGE_ENTRIES = [
     x: 84,
     y: 23,
     mx: 24,
-    my: 75,
+    my: 78,
     dissolveAt: 0.58,
     rtl: false,
   },
@@ -77,7 +77,7 @@ const LANGUAGE_ENTRIES = [
     x: 88,
     y: 45,
     mx: 73,
-    my: 75,
+    my: 78,
     dissolveAt: 0.64,
     rtl: false,
   },
@@ -89,7 +89,7 @@ const LANGUAGE_ENTRIES = [
     x: 84,
     y: 69,
     mx: 26,
-    my: 83,
+    my: 86,
     dissolveAt: 0.7,
     rtl: true,
   },
@@ -101,7 +101,7 @@ const LANGUAGE_ENTRIES = [
     x: 65,
     y: 80,
     mx: 74,
-    my: 83,
+    my: 86,
     dissolveAt: 0.76,
     rtl: false,
   },
@@ -498,16 +498,16 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
             y: () => -14 - Math.random() * 28,
             rotation: () => (Math.random() - 0.5) * 28,
             opacity: 0,
-            filter: 'blur(3px)',
-            duration: 0.85,
-            stagger: 0.045,
+            ...(tier === 'mobile' ? {} : { filter: 'blur(3px)' }),
+            duration: 0.78,
+            stagger: 0.04,
             ease: 'power2.out',
           });
         }
         gsap.to(floatEl, {
           opacity: 0,
-          duration: 0.95,
-          delay: 0.15,
+          duration: 0.85,
+          delay: 0.12,
           ease: 'power2.out',
         });
       }
@@ -515,10 +515,10 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
       if (pageEl) {
         gsap.to(pageEl, {
           opacity: 0,
-          filter: 'blur(3px)',
+          ...(tier === 'mobile' ? {} : { filter: 'blur(3px)' }),
           y: -8,
-          duration: 0.85,
-          delay: 0.25,
+          duration: 0.78,
+          delay: 0.2,
           ease: 'power2.in',
         });
       }
@@ -575,8 +575,8 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
           start: 'top top',
           end: `+=${scrollLen}`,
           pin: '.lang-pinned-stage',
-          scrub: 0.65,
-          anticipatePin: 0,
+          scrub: 0.5,
+          anticipatePin: 1,
           refreshPriority: 3,
           invalidateOnRefresh: true,
           onLeaveBack: () => {
@@ -765,7 +765,7 @@ export function Step4Languages({ isActiveChapter = false, resetSignal = 0 }) {
 
       mm.add('(min-width: 1024px)', () => setupScroll(2650));
       mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupScroll(2200));
-      mm.add('(max-width: 767px)', () => setupScroll(1800));
+      mm.add('(max-width: 767px)', () => setupScroll(1200));
 
       return () => mm.revert();
     }, section);

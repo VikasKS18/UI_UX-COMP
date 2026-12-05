@@ -799,11 +799,15 @@
     opacity: 0.52;
   }
 
+  .hanging-paper {
+    animation-name: none;
+  }
+
   .archive-wall-gallery {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.85rem;
-    padding-top: 3.5rem;
+    padding-top: 1.25rem;
   }
 
   .wall-mount:last-child {

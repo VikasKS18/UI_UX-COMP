@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { cinematicScore } from './cinematicScore';
 
 const MusicContext = createContext({
@@ -24,93 +24,97 @@ const MusicContext = createContext({
 export function MusicProvider({ children }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [sfxEnabled, setSfxEnabled] = useState(true);
+  const isPlayingRef = useRef(false);
+  const sfxEnabledRef = useRef(true);
   const isAvailable = cinematicScore.isAvailable;
+
+  useEffect(() => {
+    isPlayingRef.current = isPlaying;
+  }, [isPlaying]);
+
+  useEffect(() => {
+    sfxEnabledRef.current = sfxEnabled;
+  }, [sfxEnabled]);
 
   const toggleMusic = useCallback(async () => {
     if (!isAvailable) return;
-    if (isPlaying) {
+    if (isPlayingRef.current) {
       cinematicScore.disable();
+      isPlayingRef.current = false;
       setIsPlaying(false);
     } else {
       const started = await cinematicScore.enable();
+      isPlayingRef.current = started;
       setIsPlaying(started);
     }
-  }, [isAvailable, isPlaying]);
+  }, [isAvailable]);
 
   const toggleSfx = useCallback(() => {
-    setSfxEnabled((prev) => !prev);
+    setSfxEnabled((prev) => {
+      const next = !prev;
+      sfxEnabledRef.current = next;
+      return next;
+    });
   }, []);
 
   const setStoryStage = useCallback((stage) => {
     cinematicScore.setStoryStage(stage);
   }, []);
 
-  const playBookPop = useCallback(
-    (index = 0) => {
-      if (!sfxEnabled) return;
-      cinematicScore.playBookPopSound(index);
-    },
-    [sfxEnabled]
-  );
+  const playBookPop = useCallback((index = 0) => {
+    if (!sfxEnabledRef.current) return;
+    cinematicScore.playBookPopSound(index);
+  }, []);
 
   const playRetroTVSwitch = useCallback(() => {
-    if (!sfxEnabled) return;
+    if (!sfxEnabledRef.current) return;
     cinematicScore.playRetroTVSwitchSound();
-  }, [sfxEnabled]);
+  }, []);
 
   const playHistoryDeletion = useCallback(() => {
-    if (!sfxEnabled) return;
+    if (!sfxEnabledRef.current) return;
     cinematicScore.playHistoryDeletionSound();
-  }, [sfxEnabled]);
+  }, []);
 
-  const playLanguageFade = useCallback(
-    (index = 0) => {
-      if (!sfxEnabled) return;
-      cinematicScore.playLanguageFadeSound(index);
-    },
-    [sfxEnabled]
-  );
+  const playLanguageFade = useCallback((index = 0) => {
+    if (!sfxEnabledRef.current) return;
+    cinematicScore.playLanguageFadeSound(index);
+  }, []);
 
-  const playScienceCollapse = useCallback(
-    (index = 0) => {
-      if (!sfxEnabled) return;
-      cinematicScore.playScienceCollapseSound(index);
-    },
-    [sfxEnabled]
-  );
+  const playScienceCollapse = useCallback((index = 0) => {
+    if (!sfxEnabledRef.current) return;
+    cinematicScore.playScienceCollapseSound(index);
+  }, []);
 
   const playScienceError = useCallback(() => {
-    if (!sfxEnabled) return;
+    if (!sfxEnabledRef.current) return;
     cinematicScore.playScienceErrorSound();
-  }, [sfxEnabled]);
+  }, []);
 
-  const playThunder = useCallback(
-    (intensity = 0.85) => {
-      if (!sfxEnabled || !isPlaying) return;
-      cinematicScore.playThunderSound(intensity);
-    },
-    [isPlaying, sfxEnabled]
-  );
+  const playThunder = useCallback((intensity = 0.85) => {
+    if (!sfxEnabledRef.current || !isPlayingRef.current) return;
+    cinematicScore.playThunderSound(intensity);
+  }, []);
 
   const playBuildingCollapse = useCallback(() => {
-    if (!sfxEnabled || !isPlaying) return;
+    if (!sfxEnabledRef.current || !isPlayingRef.current) return;
     cinematicScore.playBuildingCollapseSound();
-  }, [isPlaying, sfxEnabled]);
+  }, []);
 
   const playDoorPortal = useCallback(() => {
-    if (!sfxEnabled || !isPlaying) return;
+    if (!sfxEnabledRef.current || !isPlayingRef.current) return;
     cinematicScore.playDoorPortalSound();
-  }, [isPlaying, sfxEnabled]);
+  }, []);
 
   const playLibraryRestore = useCallback(() => {
-    if (!sfxEnabled) return;
+    if (!sfxEnabledRef.current) return;
     cinematicScore.playLibraryRestoreSound();
-  }, [sfxEnabled]);
+  }, []);
 
   const playLibraryPage = useCallback(() => {
-    if (!sfxEnabled) return;
+    if (!sfxEnabledRef.current) return;
     cinematicScore.playLibraryPageSound();
-  }, [sfxEnabled]);
+  }, []);
 
   useEffect(() => {
     const handleVisibility = () => {

@@ -8,14 +8,13 @@
   width: 100%;
   z-index: 11;
   isolation: isolate;
-  overflow-x: clip;
 }
 
 .science-pinned-stage {
   position: relative;
   width: 100%;
   height: 100svh;
-  min-height: 640px;
+  min-height: 0;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -124,18 +123,51 @@
     rgba(38, 12, 16, 0.72) 0%,
     rgba(12, 8, 10, 0.86) 82%
   );
-  border: 1px solid rgba(224, 32, 53, 0.52);
+  border: 1px solid rgba(224, 32, 53, calc(0.52 + var(--holo-prox, 0) * 0.36));
   border-radius: 6px;
   box-shadow:
-    0 0 18px rgba(181, 18, 38, 0.16),
-    inset 0 0 14px rgba(181, 18, 38, 0.1);
+    var(--holo-side-x, 0px) 0 30px rgba(224, 32, 53, calc(var(--holo-prox, 0) * 0.62)),
+    0 0 18px rgba(181, 18, 38, calc(0.16 + var(--holo-prox, 0) * 0.28)),
+    inset 0 0 14px rgba(181, 18, 38, calc(0.1 + var(--holo-prox, 0) * 0.16));
   pointer-events: auto;
   cursor: pointer;
   transition:
-    border-color 260ms var(--ease-cinematic),
-    box-shadow 260ms var(--ease-cinematic),
-    background 260ms var(--ease-cinematic),
-    transform 260ms var(--ease-cinematic);
+    border-color 220ms var(--ease-cinematic),
+    background 220ms var(--ease-cinematic),
+    transform 220ms var(--ease-cinematic);
+}
+
+.science-holo::before,
+.science-holo::after {
+  content: '';
+  position: absolute;
+  top: 10%;
+  bottom: 10%;
+  width: 16px;
+  border-radius: 999px;
+  pointer-events: none;
+  filter: blur(8px);
+  transition: opacity 260ms ease;
+}
+
+.science-holo::before {
+  left: -9px;
+  background: linear-gradient(
+    to right,
+    rgba(224, 32, 53, 0.85),
+    rgba(181, 18, 38, 0.28)
+  );
+  opacity: var(--holo-side-left, 0);
+}
+
+.science-holo::after {
+  right: -9px;
+  background: linear-gradient(
+    to left,
+    rgba(224, 32, 53, 0.85),
+    rgba(181, 18, 38, 0.28)
+  );
+  opacity: var(--holo-side-right, 0);
 }
 
 .holo-reticle {
@@ -191,15 +223,12 @@
 }
 
 .science-holo:not(:disabled):hover {
-  border-color: rgba(255, 76, 94, 0.92);
+  border-color: rgba(255, 76, 94, 0.95);
   background: radial-gradient(
     ellipse at 50% 35%,
-    rgba(110, 18, 30, 0.56) 0%,
+    rgba(110, 18, 30, 0.58) 0%,
     rgba(16, 9, 11, 0.9) 85%
   );
-  box-shadow:
-    0 0 28px rgba(224, 32, 53, 0.38),
-    inset 0 0 22px rgba(224, 32, 53, 0.2);
   transform: translateY(-3px);
 }
 
@@ -217,12 +246,12 @@
   border-color: #ff4757;
   background: radial-gradient(
     ellipse at 50% 35%,
-    rgba(148, 20, 36, 0.62) 0%,
+    rgba(148, 20, 36, 0.68) 0%,
     rgba(16, 9, 11, 0.92) 86%
   );
   box-shadow:
-    0 0 32px rgba(224, 32, 53, 0.5),
-    inset 0 0 24px rgba(224, 32, 53, 0.28);
+    0 0 28px rgba(224, 32, 53, 0.46),
+    inset 0 0 22px rgba(224, 32, 53, 0.26);
 }
 
 .science-holo--selected .holo-title,
@@ -807,13 +836,13 @@
   .science-pinned-stage {
     min-height: 0;
     height: 100svh;
-    padding: calc(var(--hud-height) + 0.45rem) 1rem 4.1rem;
+    padding: calc(var(--hud-height) + 0.25rem) 0.85rem 3.25rem;
     align-items: flex-start;
   }
 
   .sci-narrative-layer {
     margin-top: 0;
-    padding: 0.4rem 0.65rem;
+    padding: 0.25rem 0.45rem;
     background: radial-gradient(
       ellipse at center,
       rgba(8, 8, 8, 0.9) 0%,
@@ -823,71 +852,79 @@
   }
 
   .sci-heading-wrap {
-    margin-bottom: 0.45rem;
+    margin-bottom: 0.28rem;
   }
 
   .sci-heading {
-    font-size: clamp(1.28rem, 5.1vw, 1.7rem);
-    margin-bottom: 0.35rem;
+    font-size: clamp(1.1rem, 4.4vw, 1.48rem);
+    margin-bottom: 0.22rem;
   }
 
   .sci-interact-cue {
-    padding: 0.38rem 0.65rem;
-    gap: 0.35rem;
+    padding: 0.26rem 0.5rem;
+    gap: 0.28rem;
   }
 
   .sci-cue-highlight {
-    font-size: 0.68rem;
+    font-size: 0.58rem;
   }
 
   .sci-cue-sub {
-    font-size: 0.82rem;
+    font-size: 0.72rem;
   }
 
   .sci-copy-stack {
-    min-height: 76px;
+    min-height: 54px;
   }
 
   .sci-beat {
-    font-size: 0.82rem;
-    line-height: 1.42;
+    font-size: 0.74rem;
+    line-height: 1.35;
   }
 
   .holo-collections-field {
+    position: absolute;
     left: 0.85rem;
     right: 0.85rem;
-    top: auto;
-    bottom: 4.1rem;
+    top: clamp(244px, 38svh, 286px);
+    bottom: 3.15rem;
     transform: none;
     width: auto;
+    margin: 0;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.48rem;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    align-content: center;
+    gap: 0.42rem;
   }
 
   .science-holo {
-    min-height: 92px;
-    padding: 0.5rem 0.45rem;
-    gap: 0.18rem;
+    min-height: 0;
+    height: 100%;
+    max-height: 112px;
+    padding: 0.32rem 0.36rem;
+    gap: 0.12rem;
     border-radius: 5px;
+    overflow: visible;
   }
 
   .holo-icon-wrap {
-    height: 30px;
+    height: 22px;
+    flex-shrink: 0;
     margin-bottom: 0;
   }
 
   .holo-diagram-svg {
-    max-width: 46px;
+    max-width: 34px;
   }
 
   .holo-title {
-    font-size: 0.72rem;
-    line-height: 1.15;
+    font-size: 0.64rem;
+    line-height: 1.1;
   }
 
   .holo-detail {
-    font-size: 0.56rem;
-    line-height: 1.2;
+    font-size: 0.5rem;
+    line-height: 1.12;
   }
 
   .sci-zoom-frame {

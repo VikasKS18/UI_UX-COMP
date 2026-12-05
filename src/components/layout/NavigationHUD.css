@@ -299,6 +299,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: calc(var(--hud-height) + 1rem) 1.25rem 2rem;
   background: rgba(8, 8, 8, 0.96);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -313,12 +316,13 @@
 }
 
 .hud-mobile-nav {
+  margin: auto 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.75rem;
+  gap: 1.35rem;
   text-align: center;
-  padding: 2rem;
+  padding: 1rem;
 }
 
 .hud-mobile-eyebrow {

@@ -48,7 +48,9 @@ export function NavigationHUD({ activeChapter = '01' }) {
     setMenuOpen(false);
     const el = document.getElementById(chapter.targetId);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const targetTop = Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY));
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+      window.scrollTo({ top: targetTop, behavior: reduced ? 'auto' : 'smooth' });
     }
   };
 

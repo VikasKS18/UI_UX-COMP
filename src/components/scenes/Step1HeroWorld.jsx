@@ -342,6 +342,7 @@ export function Step1HeroWorld({ onReplaySequence }) {
     if (reducedMotion) {
       animStateRef.current.flowProgress = 1;
       animStateRef.current.burstProgress = 1;
+      gsap.set('.hero-figure-svg--lit', { clipPath: 'inset(0% 0 0 0)' });
       setStoryStage('title');
       gsap.set('.hero-standing-group', { opacity: 0 });
       gsap.set('.hero-seated-group', { opacity: 1, y: 0 });
@@ -373,7 +374,7 @@ export function Step1HeroWorld({ onReplaySequence }) {
       gsap.set('.hero-audio-tip', { opacity: 0, y: 6 });
       gsap.set('.hero-figure-wrap', { opacity: 0, scale: 0.96 });
       gsap.set('.hero-figure-aura', { opacity: 0 });
-      gsap.set('#silhouetteRevealRect', { attr: { y: 540, height: 0 } });
+      gsap.set('.hero-figure-svg--lit', { clipPath: 'inset(100% 0 0 0)' });
       gsap.set('.hero-crown-halo', { opacity: 0, scale: 0.35 });
       gsap.set('.hero-standing-group', { opacity: 1, y: 0, scaleY: 1, svgOrigin: '120 514' });
       gsap.set('.hero-seated-group', { opacity: 0, y: -28, scale: 0.96, svgOrigin: '125 514' });
@@ -415,9 +416,9 @@ export function Step1HeroWorld({ onReplaySequence }) {
           1.95
         )
         .to(
-          '#silhouetteRevealRect',
+          '.hero-figure-svg--lit',
           {
-            attr: { y: 0, height: 540 },
+            clipPath: 'inset(0% 0 0 0)',
             duration: 4.1,
             ease: 'power1.inOut',
           },
@@ -504,7 +505,8 @@ export function Step1HeroWorld({ onReplaySequence }) {
         // 9-10. Soft cosmic harmony & main title, subtitle, CTA reveal
         .call(() => {
           setActiveBeatLabel('');
-          setStoryStage('title');
+          gsap.set('.hero-figure-svg--lit', { clipPath: 'inset(0% 0 0 0)' });
+      setStoryStage('title');
         }, null, 11.15)
         .to('.hero-figure-wrap', { opacity: 0.54, duration: 1.1 }, 11.15)
         .to('.hero-title-scrim', { opacity: 1, duration: 1.0 }, 11.15)
@@ -544,7 +546,8 @@ export function Step1HeroWorld({ onReplaySequence }) {
   const handleExploreStory = () => {
     const nextAnchor = document.getElementById('step-2-anchor');
     if (nextAnchor) {
-      nextAnchor.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      const targetTop = Math.max(0, Math.round(nextAnchor.getBoundingClientRect().top + window.scrollY));
+      window.scrollTo({ top: targetTop, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
   };
 
@@ -809,22 +812,6 @@ export function Step1HeroWorld({ onReplaySequence }) {
                  C128 377 134 373 143 374 Z"
             />
 
-            <clipPath id="silhouetteRevealClip">
-              <rect id="silhouetteRevealRect" x="0" y="0" width="240" height="540" />
-            </clipPath>
-
-            <linearGradient id="awakenedBodyGrad" x1="120" y1="520" x2="120" y2="24" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#1B1B1F" stopOpacity="0.9" />
-              <stop offset="45%" stopColor="#B51226" stopOpacity="0.68" />
-              <stop offset="82%" stopColor="#E02035" stopOpacity="0.84" />
-              <stop offset="100%" stopColor="#F2F0ED" stopOpacity="0.95" />
-            </linearGradient>
-
-            <linearGradient id="rimStrokeGrad" x1="120" y1="520" x2="120" y2="24" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stopColor="#B51226" stopOpacity="0.72" />
-              <stop offset="60%" stopColor="#E02035" stopOpacity="0.95" />
-              <stop offset="100%" stopColor="#F2F0ED" stopOpacity="1" />
-            </linearGradient>
           </defs>
 
           {/* Base Mysterious Unlit Articulated Silhouette */}
@@ -858,52 +845,71 @@ export function Step1HeroWorld({ onReplaySequence }) {
               </g>
             </g>
           </g>
+        </svg>
 
-          {/* Progressively Illuminated Articulated Silhouette (Feet -> Head -> Side Seated) */}
-          <g clipPath="url(#silhouetteRevealClip)">
-            <g fill="url(#awakenedBodyGrad)" stroke="url(#rimStrokeGrad)" strokeWidth="1.5">
-              <g className="hero-standing-group">
-                <use href="#standingLegsPath" />
-                <g className="hero-upper-body">
-                  <use href="#humanTorsoPath" />
-                  <path
-                    d="M120 272 C119 220, 121 160, 120 96"
-                    stroke="rgba(242, 240, 237, 0.58)"
-                    strokeWidth="1.2"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                  <g className="hero-head-group">
-                    <use href="#humanHeadPath" />
+        {/* Progressively Illuminated Articulated Silhouette (CSS clip-path works reliably across iOS & Android) */}
+        <svg
+          className="hero-figure-svg hero-figure-svg--lit"
+          viewBox="0 0 240 540"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="awakenedBodyGrad" x1="120" y1="520" x2="120" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#1B1B1F" stopOpacity="0.9" />
+              <stop offset="45%" stopColor="#B51226" stopOpacity="0.68" />
+              <stop offset="82%" stopColor="#E02035" stopOpacity="0.84" />
+              <stop offset="100%" stopColor="#F2F0ED" stopOpacity="0.95" />
+            </linearGradient>
+
+            <linearGradient id="rimStrokeGrad" x1="120" y1="520" x2="120" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#B51226" stopOpacity="0.72" />
+              <stop offset="60%" stopColor="#E02035" stopOpacity="0.95" />
+              <stop offset="100%" stopColor="#F2F0ED" stopOpacity="1" />
+            </linearGradient>
+          </defs>
+          <g fill="url(#awakenedBodyGrad)" stroke="url(#rimStrokeGrad)" strokeWidth="1.5">
+            <g className="hero-standing-group">
+              <use href="#standingLegsPath" />
+              <g className="hero-upper-body">
+                <use href="#humanTorsoPath" />
+                <path
+                  d="M120 272 C119 220, 121 160, 120 96"
+                  stroke="rgba(242, 240, 237, 0.58)"
+                  strokeWidth="1.2"
+                  strokeLinecap="round"
+                  fill="none"
+                />
+                <g className="hero-head-group">
+                  <use href="#humanHeadPath" />
+                </g>
+                <g className="hero-arm-left-upper">
+                  <use href="#leftUpperArmPath" />
+                  <g className="hero-arm-left-fore">
+                    <use href="#leftForearmHandPath" />
                   </g>
-                  <g className="hero-arm-left-upper">
-                    <use href="#leftUpperArmPath" />
-                    <g className="hero-arm-left-fore">
-                      <use href="#leftForearmHandPath" />
-                    </g>
-                  </g>
-                  <g className="hero-arm-right-upper">
-                    <use href="#rightUpperArmPath" />
-                    <g className="hero-arm-right-fore">
-                      <use href="#rightForearmHandPath" />
-                    </g>
+                </g>
+                <g className="hero-arm-right-upper">
+                  <use href="#rightUpperArmPath" />
+                  <g className="hero-arm-right-fore">
+                    <use href="#rightForearmHandPath" />
                   </g>
                 </g>
               </g>
+            </g>
 
-              <g className="hero-seated-group">
-                <use href="#seatedSideLowerPath" />
-                <g className="hero-seated-hunch">
-                  <use href="#seatedSideHunchPath" />
-                  {/* Subtle rim line defining arm clutching bowed head over bent knee */}
-                  <path
-                    d="M114 374 C122 396 144 414 162 408 L156 346"
-                    stroke="rgba(242, 240, 237, 0.65)"
-                    strokeWidth="1.35"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </g>
+            <g className="hero-seated-group">
+              <use href="#seatedSideLowerPath" />
+              <g className="hero-seated-hunch">
+                <use href="#seatedSideHunchPath" />
+                {/* Subtle rim line defining arm clutching bowed head over bent knee */}
+                <path
+                  d="M114 374 C122 396 144 414 162 408 L156 346"
+                  stroke="rgba(242, 240, 237, 0.65)"
+                  strokeWidth="1.35"
+                  strokeLinecap="round"
+                  fill="none"
+                />
               </g>
             </g>
           </g>

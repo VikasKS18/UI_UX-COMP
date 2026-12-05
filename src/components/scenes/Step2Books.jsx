@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useCinematicMusic } from '../../audio/MusicContext';
@@ -245,8 +245,8 @@ const LIBRARY_ARTIFACTS = [
     depth: 'mid',
     x: 66,
     y: 35,
-    mx: 66,
-    my: 24,
+    mx: 78,
+    my: 51,
     rot: 11,
     scale: 0.94,
     dissolveAt: 1.2,
@@ -273,104 +273,307 @@ const LIBRARY_ARTIFACTS = [
   },
 ];
 
-function BookArtifactSVG({ type }) {
+const BookArtifactSVG = memo(function BookArtifactSVG({ type, id = 'book' }) {
+  const uid = useId();
+
   if (type === 'open-folio') {
+    const coverGrad = `${uid}-open-cover`;
+    const leftLeaf = `${uid}-open-l`;
+    const rightLeaf = `${uid}-open-r`;
+    const spineShadow = `${uid}-open-gutter`;
     return (
-      <svg className="book-svg" viewBox="0 0 180 120" fill="none">
+      <svg className="book-svg" viewBox="0 0 180 124" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={coverGrad} x1="10" y1="20" x2="170" y2="112" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#3a1914" />
+            <stop offset="50%" stopColor="#200d0a" />
+            <stop offset="100%" stopColor="#120706" />
+          </linearGradient>
+          <linearGradient id={leftLeaf} x1="14" y1="24" x2="90" y2="96" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#cfb684" />
+            <stop offset="45%" stopColor="#eee0bf" />
+            <stop offset="88%" stopColor="#dfd0ab" />
+            <stop offset="100%" stopColor="#9f824e" />
+          </linearGradient>
+          <linearGradient id={rightLeaf} x1="90" y1="24" x2="166" y2="96" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#9a7d4a" />
+            <stop offset="14%" stopColor="#e5d5ae" />
+            <stop offset="58%" stopColor="#f3e7c8" />
+            <stop offset="100%" stopColor="#c9ad79" />
+          </linearGradient>
+          <linearGradient id={spineShadow} x1="82" y1="60" x2="98" y2="60" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="rgba(36,18,10,0)" />
+            <stop offset="50%" stopColor="rgba(24,10,6,0.62)" />
+            <stop offset="100%" stopColor="rgba(36,18,10,0)" />
+          </linearGradient>
+        </defs>
+
+        {/* Aged dark leather outer hardcover boards & brass corner mounts */}
         <path
-          d="M90 26 C66 13, 24 14, 10 26 L10 102 C30 90, 66 90, 90 104 C114 90, 150 90, 170 102 L170 26 C156 14, 114 13, 90 26 Z"
-          fill="#1B1B1F"
-          stroke="#E02035"
-          strokeWidth="1.5"
+          d="M90 25 C64 13 22 14 7 26 L5 107 C28 96 64 96 90 110 C116 96 152 96 175 107 L173 26 C158 14 116 13 90 25 Z"
+          fill={`url(#${coverGrad})`}
+          stroke="rgba(217, 166, 90, 0.55)"
+          strokeWidth="1.2"
+        />
+        <path d="M8 29 L16 25 M172 29 L164 25 M6 105 L14 101 M174 105 L166 101" stroke="#c89a54" strokeWidth="1.6" strokeLinecap="round" />
+
+        {/* Stacked under-page thickness steps (left & right blocks) */}
+        <path
+          d="M90 28 C66 16 26 17 11 28 L10 102 C31 92 66 92 90 105 C114 92 149 92 170 102 L169 28 C154 17 114 16 90 28 Z"
+          fill="#9f824e"
+          stroke="rgba(68, 42, 18, 0.7)"
+          strokeWidth="0.7"
         />
         <path
-          d="M90 30 C68 18, 30 20, 16 30 L16 95 C34 85, 68 85, 90 98 C112 85, 146 85, 164 95 L164 30 C150 20, 112 18, 90 30 Z"
-          fill="rgba(242, 240, 237, 0.16)"
-          stroke="#F2F0ED"
+          d="M90 28 C66 17 28 18 13 29 L13 99 C33 89 66 89 90 102 C114 89 147 89 167 99 L167 29 C152 18 114 17 90 28 Z"
+          fill="#c4a772"
+          stroke="rgba(82, 52, 24, 0.55)"
+          strokeWidth="0.6"
+        />
+        <path
+          d="M90 29 C67 18 30 19 15 30 L15 96 C35 86 67 86 90 99 C113 86 145 86 165 96 L165 30 C150 19 113 18 90 29 Z"
+          fill="#d9c293"
+        />
+
+        {/* Upper curved aged parchment left leaf + slight dog-ear fold */}
+        <path
+          d="M90 29 C67 18 32 19 17 30 L17 93 C36 84 67 84 90 97 Z"
+          fill={`url(#${leftLeaf})`}
+          stroke="rgba(122, 86, 44, 0.55)"
+          strokeWidth="0.65"
+        />
+        {/* Upper curved aged parchment right leaf + curled fore-edge corner */}
+        <path
+          d="M90 29 C113 18 148 19 163 30 L163 87 L154 94 C135 85 112 85 90 97 Z"
+          fill={`url(#${rightLeaf})`}
+          stroke="rgba(122, 86, 44, 0.55)"
+          strokeWidth="0.65"
+        />
+        <path d="M154 94 L156 85 L163 87 Z" fill="#bfa16a" stroke="rgba(96, 62, 28, 0.6)" strokeWidth="0.5" />
+
+        {/* Central deep gutter fold shadow */}
+        <rect x="82" y="27" width="16" height="71" fill={`url(#${spineShadow})`} />
+        <line x1="90" y1="29" x2="90" y2="98" stroke="#533219" strokeWidth="1" />
+
+        {/* Aged foxing spots & subtle paper wear scratches */}
+        <circle cx="34" cy="40" r="6" fill="rgba(130, 82, 34, 0.14)" />
+        <circle cx="144" cy="76" r="7" fill="rgba(122, 74, 30, 0.13)" />
+
+        {/* Antique handwritten script lines & crimson illuminated initial */}
+        <rect x="26" y="38" width="9" height="10" rx="1" fill="rgba(181, 18, 38, 0.25)" stroke="#9b1a28" strokeWidth="0.8" />
+        <path
+          d="M39 41 H78 M39 47 H76 M26 55 Q52 50 78 55 M26 62 Q52 57 78 62 M26 69 Q50 64 74 69 M26 76 H66"
+          stroke="rgba(62, 37, 19, 0.62)"
           strokeWidth="1"
-        />
-        <line x1="90" y1="28" x2="90" y2="103" stroke="#E02035" strokeWidth="1.4" />
-        <path
-          d="M28 44 Q56 38 78 44 M28 57 Q56 51 78 57 M28 70 Q56 64 74 70"
-          stroke="rgba(242, 240, 237, 0.65)"
-          strokeWidth="1"
+          strokeLinecap="round"
         />
         <path
-          d="M102 44 Q124 38 152 44 M102 57 Q124 51 152 57 M102 70 Q124 64 148 70"
-          stroke="rgba(242, 240, 237, 0.65)"
+          d="M101 41 Q124 36 151 41 M101 48 Q124 43 151 48 M101 55 Q124 50 148 55 M101 62 H146 M101 69 H138"
+          stroke="rgba(62, 37, 19, 0.58)"
           strokeWidth="1"
+          strokeLinecap="round"
         />
+        <circle cx="128" cy="79" r="6" stroke="rgba(168, 28, 42, 0.68)" strokeWidth="0.8" />
+
+        {/* Crimson silk bookmark ribbon */}
+        <path d="M90 96 C92 104 97 110 100 116 L94 114 L90 118 C89 111 89 103 90 96 Z" fill="#b51226" stroke="#e02035" strokeWidth="0.6" />
       </svg>
     );
   }
 
   if (type === 'closed-tome') {
+    const isCrimsonLeather = id === 'tome-1' || id === 'tome-4';
+    const isWalnut = id === 'tome-2' || id === 'tome-5';
+    const coverA = isCrimsonLeather ? '#4d151d' : isWalnut ? '#422616' : '#2b2420';
+    const coverB = isCrimsonLeather ? '#24080c' : isWalnut ? '#22120a' : '#141110';
+    const coverGrad = `${uid}-tome-cov`;
+    const spineGrad = `${uid}-tome-sp`;
+    const edgeGrad = `${uid}-tome-edg`;
+
     return (
-      <svg className="book-svg" viewBox="0 0 130 150" fill="none">
+      <svg className="book-svg" viewBox="0 0 138 156" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={coverGrad} x1="28" y1="18" x2="114" y2="136" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={coverA} />
+            <stop offset="65%" stopColor={coverB} />
+            <stop offset="100%" stopColor="#100807" />
+          </linearGradient>
+          <linearGradient id={spineGrad} x1="10" y1="78" x2="36" y2="82" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#120806" />
+            <stop offset="45%" stopColor="rgba(217, 166, 90, 0.34)" />
+            <stop offset="75%" stopColor={coverB} />
+            <stop offset="100%" stopColor="#090404" />
+          </linearGradient>
+          <linearGradient id={edgeGrad} x1="94" y1="30" x2="118" y2="134" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#ecdab2" />
+            <stop offset="55%" stopColor="#cfb178" />
+            <stop offset="100%" stopColor="#8d6e3f" />
+          </linearGradient>
+        </defs>
+
+        {/* Rear leather board shadow edge */}
+        <path d="M18 124 L32 16 L118 30 L103 140 Z" fill="#130907" />
+
+        {/* Visible aged yellowish page block (fore-edge & bottom edge) with striated individual sheets */}
         <path
-          d="M30 22 L106 34 L94 134 L18 122 Z"
-          fill="#1B1B1F"
-          stroke="#BFC3C9"
-          strokeWidth="1.2"
+          d="M99 30 L114 33 L100 135 L86 132 Z"
+          fill={`url(#${edgeGrad})`}
+          stroke="rgba(82, 54, 24, 0.75)"
+          strokeWidth="0.7"
         />
         <path
-          d="M28 24 L98 35 L87 128 L17 117 Z"
-          fill="rgba(242, 240, 237, 0.16)"
-          stroke="#F2F0ED"
+          d="M23 121 L88 131 L100 135 L20 124 Z"
+          fill="#bfa068"
+          stroke="rgba(76, 48, 22, 0.7)"
+          strokeWidth="0.6"
+        />
+        {[1, 2, 3, 4, 5].map((n) => (
+          <line
+            key={n}
+            x1={99 + n * 2.3}
+            y1={31 + n * 0.4}
+            x2={86 + n * 2.3}
+            y2={132 + n * 0.4}
+            stroke="rgba(96, 66, 32, 0.38)"
+            strokeWidth="0.55"
+          />
+        ))}
+
+        {/* Curved antique leather spine + raised embossed binding ribs */}
+        <path
+          d="M20 18 C13 20 12 24 10 120 C11 124 16 125 22 124 L35 20 Z"
+          fill={`url(#${spineGrad})`}
+          stroke="rgba(217, 166, 90, 0.45)"
+          strokeWidth="0.9"
+        />
+        {[38, 58, 78, 98, 114].map((ry, idx) => (
+          <path
+            key={ry}
+            d={`M${18 - idx * 1.4} ${ry} Q${25 - idx * 1.4} ${ry + 3} ${32 - idx * 1.4} ${ry + 1}`}
+            stroke="rgba(245, 203, 120, 0.62)"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+        ))}
+
+        {/* Embossed front leather cover + rubbed crease scratches */}
+        <path
+          d="M34 20 L111 32 L98 134 L21 122 Z"
+          fill={`url(#${coverGrad})`}
+          stroke="rgba(217, 166, 90, 0.58)"
+          strokeWidth="1.15"
+        />
+        {/* Subtle leather scuff marks & spine hinge crease */}
+        <line x1="39" y1="22" x2="26" y2="122" stroke="rgba(8, 4, 4, 0.68)" strokeWidth="1.5" />
+        <path d="M52 44 L66 41 M74 106 L86 102" stroke="rgba(245, 203, 120, 0.16)" strokeWidth="0.7" />
+
+        {/* Double gold-tooled cover border & worn brass corners */}
+        <path
+          d="M41 29 L102 38 L91 125 L30 115 Z"
+          stroke="rgba(245, 203, 120, 0.52)"
           strokeWidth="0.95"
         />
         <path
-          d="M20 20 L34 22 L22 124 L8 122 Z"
-          fill="rgba(181, 18, 38, 0.72)"
-          stroke="#E02035"
-          strokeWidth="1.3"
+          d="M34 20 L42 21 M34 20 L33 28 M111 32 L103 31 M111 32 L110 40 M98 134 L90 133 M98 134 L99 126 M21 122 L29 123 M21 122 L22 114"
+          stroke="#d9a65a"
+          strokeWidth="1.8"
+          strokeLinecap="round"
         />
+
+        {/* Embossed cover title plaque & antique emblem */}
         <polygon
-          points="62,62 72,76 62,90 52,76"
-          stroke="#E02035"
-          strokeWidth="1.2"
-          fill="rgba(224, 32, 53, 0.22)"
+          points="51,42 93,49 91,63 49,56"
+          fill="rgba(18, 8, 8, 0.65)"
+          stroke="rgba(245, 203, 120, 0.65)"
+          strokeWidth="0.9"
         />
+        <line x1="56" y1="50" x2="86" y2="55" stroke="#f5cb78" strokeWidth="1.4" strokeLinecap="round" />
+        <circle cx="67" cy="84" r="14" stroke="rgba(245, 203, 120, 0.58)" strokeWidth="1" />
+        <polygon points="67,72 74,84 67,96 60,84" fill="rgba(201, 42, 61, 0.34)" stroke="#e02035" strokeWidth="1.1" />
       </svg>
     );
   }
 
   if (type === 'manuscript') {
+    const scrollGrad = `${uid}-scroll-vellum`;
     return (
-      <svg className="book-svg" viewBox="0 0 150 110" fill="none">
+      <svg className="book-svg" viewBox="0 0 156 116" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={scrollGrad} x1="20" y1="16" x2="136" y2="100" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#ecdab2" />
+            <stop offset="48%" stopColor="#d4b782" />
+            <stop offset="100%" stopColor="#947442" />
+          </linearGradient>
+        </defs>
+
+        {/* Top & Bottom wooden scroll rollers with brass end caps */}
+        <rect x="26" y="13" width="112" height="10" rx="5" transform="rotate(-5 82 18)" fill="#2d170e" stroke="#d9a65a" strokeWidth="0.8" />
+        <rect x="12" y="84" width="114" height="10" rx="5" transform="rotate(-4 69 89)" fill="#24110b" stroke="#d9a65a" strokeWidth="0.8" />
+
+        {/* Unrolled weathered parchment body with worn deckled edges */}
         <path
-          d="M22 28 C54 16, 102 22, 132 16 L124 88 C94 92, 48 84, 16 94 Z"
-          fill="rgba(27, 27, 31, 0.92)"
-          stroke="#F2F0ED"
-          strokeWidth="1.1"
-        />
-        <path
-          d="M34 40 H112 M32 54 H108 M30 68 H94"
-          stroke="rgba(191, 195, 201, 0.62)"
+          d="M25 25 C56 16 102 20 134 15 L126 86 C94 92 48 84 16 93 C19 68 23 44 25 25 Z"
+          fill={`url(#${scrollGrad})`}
+          stroke="rgba(104, 68, 30, 0.72)"
           strokeWidth="1"
-          strokeDasharray="18 4 9 3"
         />
-        <circle cx="110" cy="72" r="5.5" stroke="#E02035" strokeWidth="1.2" fill="rgba(181, 18, 38, 0.45)" />
+        {/* Rolled curl highlights along top/bottom lips */}
+        <path d="M24 26 Q80 18 134 16" stroke="#f7ebd0" strokeWidth="1.4" opacity="0.8" />
+        <path d="M17 91 Q72 82 125 85" stroke="rgba(68, 42, 16, 0.65)" strokeWidth="2.2" />
+
+        {/* Tea stains & ancient handwritten cursive + compass rose */}
+        <circle cx="48" cy="44" r="10" fill="rgba(130, 80, 34, 0.14)" />
+        <path
+          d="M36 37 H116 M34 48 H110 M32 59 H102 M30 70 H88"
+          stroke="rgba(62, 36, 18, 0.66)"
+          strokeWidth="1.15"
+          strokeDasharray="16 3 9 2"
+        />
+        <circle cx="109" cy="69" r="9.5" fill="rgba(181, 18, 38, 0.85)" stroke="#f5cb78" strokeWidth="0.9" />
+        <circle cx="109" cy="69" r="5" stroke="rgba(255, 224, 178, 0.72)" strokeWidth="0.8" />
+        <path d="M103 77 L99 88 M113 77 L118 87" stroke="#9e1c2b" strokeWidth="2.2" strokeLinecap="round" />
       </svg>
     );
   }
 
+  const pageGrad = `${uid}-loose-vellum`;
   return (
-    <svg className="book-svg" viewBox="0 0 110 135" fill="none">
+    <svg className="book-svg" viewBox="0 0 116 142" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={pageGrad} x1="16" y1="12" x2="96" y2="128" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#f3e5c4" />
+          <stop offset="55%" stopColor="#d8bd8a" />
+          <stop offset="100%" stopColor="#947444" />
+        </linearGradient>
+      </defs>
+
+      {/* Soft paper depth drop-layer underneath */}
+      <path d="M24 18 C52 12 80 22 98 32 L86 124 C62 114 34 110 14 118 Z" fill="rgba(22, 12, 6, 0.65)" />
+
+      {/* Main single aged yellowish sheet with torn deckled top-right & curled corner */}
       <path
-        d="M20 14 C48 8, 76 18, 94 28 L82 120 C60 110, 32 106, 10 114 Z"
-        fill="rgba(242, 240, 237, 0.14)"
-        stroke="#F2F0ED"
-        strokeWidth="1.1"
+        d="M21 14 C48 8 76 18 95 27 L91 54 L96 59 L86 112 L75 119 C54 110 30 107 10 114 Z"
+        fill={`url(#${pageGrad})`}
+        stroke="rgba(96, 62, 28, 0.65)"
+        strokeWidth="0.9"
       />
+
+      {/* Curled bottom-right paper corner + soft fold shadow */}
+      <path d="M75 119 L76 108 L86 112 Z" fill="#b4925a" stroke="rgba(82, 52, 22, 0.6)" strokeWidth="0.6" />
+
+      {/* Aged ink stains, ruled scribe lines, crimson drop-cap & calligraphy */}
+      <circle cx="38" cy="30" r="7" fill="rgba(128, 76, 30, 0.14)" />
+      <rect x="27" y="29" width="11" height="11" rx="1" fill="rgba(181, 18, 38, 0.28)" stroke="#9e1b29" strokeWidth="0.85" />
       <path
-        d="M28 42 H76 M26 56 H74 M24 70 H68 M22 84 H56"
-        stroke="rgba(224, 32, 53, 0.7)"
-        strokeWidth="1"
+        d="M42 33 H81 M42 40 H79 M26 51 H78 M25 61 H75 M23 71 H72 M21 81 H66 M19 91 H54"
+        stroke="rgba(64, 38, 18, 0.65)"
+        strokeWidth="1.05"
+        strokeLinecap="round"
       />
+      <path d="M21 98 Q46 93 68 98" stroke="rgba(181, 18, 38, 0.68)" strokeWidth="0.9" />
     </svg>
   );
-}
+});
 
 export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
   const sectionRef = useRef(null);
@@ -425,19 +628,19 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
       const el = bookRefs.current[item.id];
       if (!el) return;
       const baseOpacity = item.depth === 'far' ? 0.74 : item.depth === 'mid' ? 0.9 : 1;
-      const blurBase = item.depth === 'far' ? 0.4 : 0;
+      const blurBase = tier === 'mobile' ? 0 : item.depth === 'far' ? 0.4 : 0;
       gsap.killTweensOf(el);
       gsap.set(el, {
         y: 0,
         rotation: item.rot,
         opacity: baseOpacity,
         scale: item.scale,
-        filter: `blur(${blurBase}px)`,
+        filter: blurBase > 0 ? `blur(${blurBase}px)` : 'none',
       });
       el.dataset.glowing = 'false';
       el.style.pointerEvents = 'auto';
     });
-  }, [visibleArtifacts]);
+  }, [tier, visibleArtifacts]);
 
   useEffect(() => {
     if (resetSignal > 0) {
@@ -557,7 +760,13 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
           embers.splice(i, 1);
           continue;
         }
-        ctx.fillStyle = `rgba(${p.color}, ${(p.life * 0.9).toFixed(3)})`;
+        // Soft glowing red-and-white halo + bright ember pinpoint
+        ctx.fillStyle = `rgba(${p.color}, ${(p.life * 0.28).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(${p.color}, ${(p.life * 0.95).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
@@ -622,8 +831,8 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
           start: 'top top',
           end: `+=${scrollLength}`,
           pin: '.books-pinned-stage',
-          scrub: 0.65,
-          anticipatePin: 0,
+          scrub: 0.5,
+          anticipatePin: 1,
           refreshPriority: 4,
           invalidateOnRefresh: true,
           onLeaveBack: () => {
@@ -740,7 +949,7 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
 
       mm.add('(min-width: 1024px)', () => setupScrollScene(2000));
       mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupScrollScene(1750));
-      mm.add('(max-width: 767px)', () => setupScrollScene(1450));
+      mm.add('(max-width: 767px)', () => setupScrollScene(980));
 
       return () => mm.revert();
     }, section);
@@ -771,8 +980,8 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
         opacity: 0,
         scale: item.scale * 1.14,
         y: '-=32',
-        filter: 'blur(5px)',
-        duration: 0.5,
+        ...(tier === 'mobile' ? {} : { filter: 'blur(5px)' }),
+        duration: 0.45,
         ease: 'power2.out',
       });
     }
@@ -819,7 +1028,7 @@ export function Step2Books({ isActiveChapter = false, resetSignal = 0 }) {
               >
                 <span className="floating-book-inner">
                   <span className="floating-book-glow" aria-hidden="true" />
-                  <BookArtifactSVG type={item.type} />
+                  <BookArtifactSVG type={item.type} id={item.id} />
                   <span className="floating-book-title">{item.title}</span>
                 </span>
               </button>

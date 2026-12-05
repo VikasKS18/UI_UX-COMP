@@ -6,6 +6,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { useResponsiveTier } from '../../hooks/useResponsiveTier';
 import './SanctuaryLanding.css';
 import { KNOWLEDGE_CATEGORIES, TopicIllustrationSVG } from './LibraryTopicsData';
+import { HeroKnowledgeUniverse } from './HeroKnowledgeUniverse';
 
 function CategoryShelfGlyph({ id }) {
   if (id === 'lit') {
@@ -161,6 +162,7 @@ export function SanctuaryLanding() {
   const categoryRefs = useRef({});
   const activeStreamRef = useRef(null);
   const restoreTimersRef = useRef([]);
+  const haloResetTimerRef = useRef(null);
   const exitLockRef = useRef(true);
   const touchStartYRef = useRef(null);
 
@@ -174,10 +176,69 @@ export function SanctuaryLanding() {
   const [activeTopic, setActiveTopic] = useState(null);
   const [restoredIds, setRestoredIds] = useState([]);
   const [headHaloActive, setHeadHaloActive] = useState(false);
+  const [orbitBookOpenId, setOrbitBookOpenId] = useState(null);
+
+  const handleOrbitReadingChange = useCallback((openId) => {
+    setOrbitBookOpenId(openId);
+    if (openId) {
+      if (haloResetTimerRef.current) window.clearTimeout(haloResetTimerRef.current);
+      setHeadHaloActive(false);
+      setRestoredIds((prev) => (prev.includes(openId) ? prev : [...prev, openId]));
+    }
+  }, []);
+
+  // Trigger flowing red + white memory light stream into seated scholar's head after closing a book
+  const handleOrbitBookClosed = useCallback(() => {
+    const stage = cameraStageRef.current;
+    const headEl = headTargetRef.current;
+
+    if (haloResetTimerRef.current) window.clearTimeout(haloResetTimerRef.current);
+    setHeadHaloActive(false);
+    playLibraryRestore();
+
+    if (stage && headEl && !reducedMotion) {
+      const sRect = stage.getBoundingClientRect();
+      const hRect = headEl.getBoundingClientRect();
+      const x1 = sRect.width * 0.5;
+      const y1 = sRect.height * (tier === 'mobile' ? 0.42 : 0.44);
+      const x2 = hRect.left - sRect.left + hRect.width * 0.5;
+      const y2 = hRect.top - sRect.top + hRect.height * 0.45;
+      const cx = (x1 + x2) * 0.5 + (tier === 'mobile' ? 32 : 58);
+      const cy = Math.min(y1, y2) - (tier === 'mobile' ? 48 : 84);
+
+      activeStreamRef.current = {
+        x1,
+        y1,
+        cx,
+        cy,
+        x2,
+        y2,
+        startTime: performance.now(),
+        duration: 1200,
+        haloBurstDone: false,
+      };
+
+      haloResetTimerRef.current = window.setTimeout(() => {
+        setHeadHaloActive(true);
+        haloResetTimerRef.current = window.setTimeout(() => {
+          setHeadHaloActive(false);
+        }, 1600);
+      }, 920);
+    } else {
+      setHeadHaloActive(true);
+      haloResetTimerRef.current = window.setTimeout(() => {
+        setHeadHaloActive(false);
+      }, 1200);
+    }
+  }, [playLibraryRestore, reducedMotion, tier]);
 
   const clearRestoreTimers = useCallback(() => {
     restoreTimersRef.current.forEach((id) => window.clearTimeout(id));
     restoreTimersRef.current = [];
+    if (haloResetTimerRef.current) {
+      window.clearTimeout(haloResetTimerRef.current);
+      haloResetTimerRef.current = null;
+    }
   }, []);
 
   useEffect(() => {
@@ -207,9 +268,9 @@ export function SanctuaryLanding() {
     };
   }, [clearRestoreTimers, setStoryStage]);
 
-  // Backward exit to Step 7 doorway ONLY when folio is closed and scrolled to top
+  // Backward exit to Step 7 doorway ONLY when folio & orbiting book are closed and scrolled to top
   const handleBackwardExit = useCallback(() => {
-    if (exitLockRef.current || exiting || phase !== 'idle') return;
+    if (exitLockRef.current || exiting || phase !== 'idle' || orbitBookOpenId) return;
     exitLockRef.current = true;
     setExiting(true);
     setStoryStage('discovery-doors');
@@ -217,13 +278,13 @@ export function SanctuaryLanding() {
     window.setTimeout(() => {
       navigate('/', { state: { fromPortal: true } });
     }, 320);
-  }, [exiting, navigate, phase, playDoorPortal]);
+  }, [exiting, navigate, orbitBookOpenId, phase, playDoorPortal]);
 
   useEffect(() => {
     let wheelUpAccum = 0;
 
     const onWheel = (e) => {
-      if (phase !== 'idle' || exitLockRef.current || exiting) return;
+      if (phase !== 'idle' || orbitBookOpenId || exitLockRef.current || exiting) return;
       if (window.scrollY > 8) {
         wheelUpAccum = 0;
         return;
@@ -239,24 +300,38 @@ export function SanctuaryLanding() {
       }
     };
 
+    let touchStartX = null;
+
     const onTouchStart = (e) => {
       if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
         touchStartYRef.current = e.touches[0].clientY;
       }
     };
 
     const onTouchMove = (e) => {
-      if (touchStartYRef.current === null || !e.touches || e.touches.length !== 1) return;
-      if (phase !== 'idle' || exitLockRef.current || exiting) return;
+      if (
+        touchStartYRef.current === null ||
+        touchStartX === null ||
+        !e.touches ||
+        e.touches.length !== 1
+      ) {
+        return;
+      }
+      if (phase !== 'idle' || orbitBookOpenId || exitLockRef.current || exiting) return;
       const dy = e.touches[0].clientY - touchStartYRef.current;
-      if (dy > 34 && window.scrollY <= 8) {
+      const dx = e.touches[0].clientX - touchStartX;
+      // Require a deliberate, vertical-dominant downward pull at top of page so book drags/taps never exit accidentally
+      if (dy > 95 && Math.abs(dy) > Math.abs(dx) * 1.8 && window.scrollY <= 8) {
         touchStartYRef.current = null;
+        touchStartX = null;
         handleBackwardExit();
       }
     };
 
     const onTouchEnd = () => {
       touchStartYRef.current = null;
+      touchStartX = null;
     };
 
     window.addEventListener('wheel', onWheel, { passive: true });
@@ -269,7 +344,7 @@ export function SanctuaryLanding() {
       window.removeEventListener('touchmove', onTouchMove);
       window.removeEventListener('touchend', onTouchEnd);
     };
-  }, [exiting, handleBackwardExit, phase]);
+  }, [exiting, handleBackwardExit, orbitBookOpenId, phase]);
 
   // Canvas 2D Engine: Golden Sunlight Dust Motes + Memory Light Stream (Book -> Seated Visitor Head)
   useEffect(() => {
@@ -332,7 +407,7 @@ export function SanctuaryLanding() {
         ctx.fill();
       }
 
-      // 2. Step C: Memory Light Stream Flowing From Selected Book -> Seated Person's Head
+      // 2. Step C: Red & White Memory Light Stream Flowing From Closed Book -> Seated Person's Head
       const stream = activeStreamRef.current;
       if (stream) {
         const elapsed = (now - stream.startTime) / stream.duration;
@@ -342,9 +417,11 @@ export function SanctuaryLanding() {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
 
-        // Draw luminous golden-white memory ribbon up to current progress
-        const segments = 32;
+        const segments = 36;
         const maxSeg = Math.max(1, Math.floor(segments * Math.min(1, progress * 1.15)));
+        const fadeOut = progress > 0.85 ? Math.max(0.2, 1 - (progress - 0.85) * 4.5) : 1;
+
+        // Pure white luminous memory core ribbon
         ctx.beginPath();
         for (let s = 0; s <= maxSeg; s += 1) {
           const t = (s / segments) * progress;
@@ -354,50 +431,65 @@ export function SanctuaryLanding() {
           if (s === 0) ctx.moveTo(px, py);
           else ctx.lineTo(px, py);
         }
-        const fadeOut = progress > 0.85 ? Math.max(0.25, 1 - (progress - 0.85) * 4.5) : 1;
-        ctx.strokeStyle = `rgba(245, 203, 120, ${(0.55 * fadeOut).toFixed(3)})`;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(0.88 * fadeOut).toFixed(3)})`;
         ctx.lineWidth = 3.2;
         if (tier !== 'mobile') {
-          ctx.shadowColor = 'rgba(224, 32, 53, 0.85)';
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
           ctx.shadowBlur = 12;
         }
         ctx.stroke();
 
-        // Traveling luminous memory orb + crimson-gold trailing particles
-        for (let p = 0; p < 16; p += 1) {
-          const ptT = Math.max(0, Math.min(1, progress - p * 0.032));
+        // Crimson-red intertwined ribbon spiralling alongside the white light into the man's head
+        ctx.beginPath();
+        for (let s = 0; s <= maxSeg; s += 1) {
+          const t = (s / segments) * progress;
+          const inv = 1 - t;
+          const sway = Math.sin(t * Math.PI * 4 - now * 0.012) * 8 * (1 - t * 0.45);
+          const px = inv * inv * x1 + 2 * inv * t * cx + t * t * x2 + sway;
+          const py = inv * inv * y1 + 2 * inv * t * cy + t * t * y2 + sway * 0.35;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = `rgba(224, 32, 53, ${(0.88 * fadeOut).toFixed(3)})`;
+        ctx.lineWidth = 3.6;
+        if (tier !== 'mobile') {
+          ctx.shadowColor = 'rgba(224, 32, 53, 0.95)';
+          ctx.shadowBlur = 14;
+        }
+        ctx.stroke();
+
+        // Traveling luminous alternating white & crimson-red orbs flowing into his head
+        for (let p = 0; p < 20; p += 1) {
+          const ptT = Math.max(0, Math.min(1, progress - p * 0.028));
           if (ptT <= 0) continue;
           const inv = 1 - ptT;
-          const px = inv * inv * x1 + 2 * inv * ptT * cx + ptT * ptT * x2;
-          const py =
-            inv * inv * y1 +
-            2 * inv * ptT * cy +
-            ptT * ptT * y2 +
-            Math.sin(now * 0.01 + p) * 4;
-          const r = p === 0 ? 5.5 : Math.max(1.2, 4.2 - p * 0.22);
-          ctx.fillStyle =
-            p % 4 === 0
-              ? `rgba(224, 32, 53, ${((1 - p / 18) * 0.9 * fadeOut).toFixed(3)})`
-              : `rgba(255, 241, 204, ${((1 - p / 18) * 0.95 * fadeOut).toFixed(3)})`;
+          const isRed = p % 2 === 1;
+          const wave = Math.sin(now * 0.012 + p) * (isRed ? 5.5 : 2.2);
+          const px = inv * inv * x1 + 2 * inv * ptT * cx + ptT * ptT * x2 + (isRed ? wave * 0.5 : 0);
+          const py = inv * inv * y1 + 2 * inv * ptT * cy + ptT * ptT * y2 + wave;
+          const r = p === 0 ? 6.2 : Math.max(1.5, 4.6 - p * 0.18);
+          ctx.fillStyle = isRed
+            ? `rgba(224, 32, 53, ${((1 - p / 22) * 0.95 * fadeOut).toFixed(3)})`
+            : `rgba(255, 255, 255, ${((1 - p / 22) * 0.98 * fadeOut).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(px, py, r, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Emit soft radial memory halo sparks when reaching head
+        // Emit radial red + white memory burst when stream reaches seated person's head
         if (progress >= 0.82 && !stream.haloBurstDone) {
           stream.haloBurstDone = true;
-          for (let b = 0; b < 22; b += 1) {
-            const ang = (Math.PI * 2 * b) / 22;
-            const spd = 0.7 + Math.random() * 1.6;
+          for (let b = 0; b < 28; b += 1) {
+            const ang = (Math.PI * 2 * b) / 28;
+            const spd = 0.8 + Math.random() * 1.8;
             headBurst.push({
               x: x2,
               y: y2,
               vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - 0.3,
-              r: 1.4 + Math.random() * 2.2,
+              vy: Math.sin(ang) * spd - 0.35,
+              r: 1.6 + Math.random() * 2.4,
               life: 1,
-              isCrimson: b % 3 === 0,
+              isCrimson: b % 2 === 0,
             });
           }
         }
@@ -423,8 +515,8 @@ export function SanctuaryLanding() {
             continue;
           }
           ctx.fillStyle = hb.isCrimson
-            ? `rgba(224, 32, 53, ${(hb.life * 0.85).toFixed(3)})`
-            : `rgba(255, 241, 204, ${(hb.life * 0.92).toFixed(3)})`;
+            ? `rgba(224, 32, 53, ${(hb.life * 0.92).toFixed(3)})`
+            : `rgba(255, 255, 255, ${(hb.life * 0.96).toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(hb.x, hb.y, hb.r, 0, Math.PI * 2);
           ctx.fill();
@@ -573,8 +665,8 @@ export function SanctuaryLanding() {
         <div
           ref={cameraStageRef}
           className={`library-camera-stage ${
-            phase !== 'idle' ? 'library-camera-stage--focused' : ''
-          }`}
+            phase !== 'idle' || orbitBookOpenId ? 'library-camera-stage--focused' : ''
+          } ${orbitBookOpenId ? 'library-camera-stage--reading' : ''}`}
         >
           {/* Warm Sunlight Windows, Dark Wood Architecture & Antique Shelves SVG */}
           <div className="library-environment" aria-hidden="true">
@@ -939,55 +1031,19 @@ export function SanctuaryLanding() {
             </div>
           </header>
 
-          {/* Six Integrated Clickable Knowledge Categories Placed Within the Library Environment */}
-          <nav
-            className={`library-categories-layer ${
-              phase !== 'idle' ? 'library-categories-layer--dimmed' : ''
-            }`}
-            aria-label="Preserved Human Knowledge Categories"
-          >
-            {KNOWLEDGE_CATEGORIES.map((cat) => {
-              const isSelected = selectedCat?.id === cat.id;
-              const isRestored = restoredIds.includes(cat.id);
-              const coords = tier === 'tablet' ? cat.tabletPos : cat.pos;
+          {/* 360-Degree Antique Forgotten Volumes Orbiting Around the Seated Scholar */}
+          <HeroKnowledgeUniverse
+            visible
+            onReadingChange={handleOrbitReadingChange}
+            onBookClosed={handleOrbitBookClosed}
+          />
 
-              return (
-                <button
-                  key={cat.id}
-                  ref={(el) => {
-                    if (el) categoryRefs.current[cat.id] = el;
-                  }}
-                  type="button"
-                  className={`library-cat-node ${isSelected ? 'library-cat-node--selected' : ''} ${
-                    isRestored ? 'library-cat-node--restored' : ''
-                  }`}
-                  style={
-                    tier === 'mobile'
-                      ? undefined
-                      : { left: `${coords.x}%`, top: `${coords.y}%` }
-                  }
-                  onClick={() => handleSelectCategory(cat)}
-                  disabled={phase !== 'idle'}
-                  aria-label={`Restore ${cat.title} memories`}
-                >
-                  <span className="cat-node-glow" aria-hidden="true" />
-                  <span className="cat-node-code">
-                    {isRestored ? `${cat.code} • RESTORED` : cat.code}
-                  </span>
-                  <CategoryShelfGlyph id={cat.id} />
-                  <span className="cat-node-title">{cat.title}</span>
-                  <span className="cat-node-sub">{cat.subtitle}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Mobile Prompt Pill Inside Main View When Idle */}
-          {phase === 'idle' && (
+          {/* Subtle Integrated Library Guidance */}
+          {phase === 'idle' && !orbitBookOpenId && (
             <p className="library-scroll-note" aria-hidden="true">
               {restoredIds.length > 0
-                ? `${restoredIds.length} / 6 collections awakened • Scroll up ↑ to exit doors`
-                : 'Click any volume above to stream restored memory'}
+                ? `${restoredIds.length} / 6 forgotten volumes awakened • Scroll up ↑ to exit doors`
+                : 'Six forgotten volumes orbit the sanctuary • Drag 360° or click any book'}
             </p>
           )}
         </div>

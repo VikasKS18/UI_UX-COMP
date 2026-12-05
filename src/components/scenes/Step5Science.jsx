@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useCinematicMusic } from '../../audio/MusicContext';
@@ -104,7 +104,7 @@ const FLOATING_EQUATIONS = [
   'c = 299,792,458 m/s',
 ];
 
-function HologramDiagram({ id }) {
+const HologramDiagram = memo(function HologramDiagram({ id }) {
   if (id === 'math') {
     return (
       <svg className="holo-diagram-svg" viewBox="0 0 120 84" fill="none" aria-hidden="true">
@@ -209,7 +209,7 @@ function HologramDiagram({ id }) {
       <circle cx="92" cy="64" r="1.5" fill="#F2F0ED" />
     </svg>
   );
-}
+});
 
 export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
   const sectionRef = useRef(null);
@@ -326,6 +326,109 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
   useEffect(() => {
     return () => clearInspectTimers();
   }, [clearInspectTimers]);
+
+  // Directional side crimson shadow ONLY while moving pointer toward an option; turns off when idle/left/clicked
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || tier === 'mobile' || reducedMotion) return undefined;
+
+    let rafId = null;
+    let idleTimer = null;
+    let lastEvent = null;
+
+    const resetCards = () => {
+      SCIENCE_COLLECTIONS.forEach((col) => {
+        const el = holoRefs.current[col.id];
+        if (!el) return;
+        el.style.setProperty('--holo-prox', '0');
+        el.style.setProperty('--holo-side-x', '0px');
+        el.style.setProperty('--holo-side-left', '0');
+        el.style.setProperty('--holo-side-right', '0');
+      });
+    };
+
+    const updateProximity = () => {
+      rafId = null;
+      const ev = lastEvent;
+      if (!ev || inspectPhase !== 'idle') {
+        resetCards();
+        return;
+      }
+
+      const mx = ev.clientX;
+      const my = ev.clientY;
+      const maxDist = 145;
+
+      SCIENCE_COLLECTIONS.forEach((col) => {
+        const el = holoRefs.current[col.id];
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        if (rect.width === 0) return;
+
+        const dxEdge = Math.max(rect.left - mx, 0, mx - rect.right);
+        const dyEdge = Math.max(rect.top - my, 0, my - rect.bottom);
+        const dist = Math.hypot(dxEdge, dyEdge);
+
+        if (dist >= maxDist) {
+          el.style.setProperty('--holo-prox', '0');
+          el.style.setProperty('--holo-side-x', '0px');
+          el.style.setProperty('--holo-side-left', '0');
+          el.style.setProperty('--holo-side-right', '0');
+          return;
+        }
+
+        const prox = 1 - dist / maxDist;
+        const centerX = rect.left + rect.width * 0.5;
+        const sideDir = Math.max(-1, Math.min(1, (mx - centerX) / (rect.width * 0.55)));
+        const sideX = sideDir * 18 * prox;
+        const leftStrength = sideDir <= 0 ? prox : prox * 0.42;
+        const rightStrength = sideDir >= 0 ? prox : prox * 0.42;
+
+        el.style.setProperty('--holo-prox', prox.toFixed(3));
+        el.style.setProperty('--holo-side-x', `${sideX.toFixed(1)}px`);
+        el.style.setProperty('--holo-side-left', leftStrength.toFixed(3));
+        el.style.setProperty('--holo-side-right', rightStrength.toFixed(3));
+      });
+    };
+
+    const onPointerMove = (e) => {
+      if (e.pointerType === 'touch' || inspectPhase !== 'idle') return;
+      lastEvent = { clientX: e.clientX, clientY: e.clientY };
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateProximity);
+      }
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        resetCards();
+      }, 420);
+    };
+
+    const onPointerLeave = () => {
+      lastEvent = null;
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (idleTimer !== null) {
+        window.clearTimeout(idleTimer);
+        idleTimer = null;
+      }
+      resetCards();
+    };
+
+    if (inspectPhase !== 'idle') {
+      resetCards();
+    }
+
+    section.addEventListener('pointermove', onPointerMove, { passive: true });
+    section.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    return () => {
+      section.removeEventListener('pointermove', onPointerMove);
+      section.removeEventListener('pointerleave', onPointerLeave);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      if (idleTimer !== null) window.clearTimeout(idleTimer);
+    };
+  }, [inspectPhase, reducedMotion, tier]);
 
   useEffect(() => {
     if (resetSignal > 0) {
@@ -686,8 +789,8 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
           start: 'top top',
           end: `+=${scrollLen}`,
           pin: '.science-pinned-stage',
-          scrub: 0.65,
-          anticipatePin: 0,
+          scrub: 0.5,
+          anticipatePin: 1,
           refreshPriority: 2,
           invalidateOnRefresh: true,
           onLeaveBack: () => {
@@ -838,7 +941,7 @@ export function Step5Science({ isActiveChapter = false, resetSignal = 0 }) {
 
       mm.add('(min-width: 1024px)', () => setupScroll(2250));
       mm.add('(min-width: 768px) and (max-width: 1023px)', () => setupScroll(1900));
-      mm.add('(max-width: 767px)', () => setupScroll(1600));
+      mm.add('(max-width: 767px)', () => setupScroll(1100));
 
       return () => mm.revert();
     }, section);
