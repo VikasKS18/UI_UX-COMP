@@ -1,0 +1,29 @@
+.library-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: var(--library-visibility, 0.035);
+  transition: opacity 700ms var(--ease-cinematic);
+}
+
+.library-backdrop-mist {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(8, 8, 8, 0.94) 0%,
+    rgba(8, 8, 8, 0.38) 38%,
+    transparent 75%
+  );
+}
+
+.library-backdrop-svg {
+  width: 100%;
+  max-width: 1600px;
+  height: auto;
+  max-height: 46vh;
+}

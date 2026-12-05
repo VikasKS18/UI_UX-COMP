@@ -1,0 +1,123 @@
+.sanctuary-footer {
+  position: relative;
+  z-index: 25;
+  background: var(--bg-void);
+  border-top: 1px solid rgba(181, 18, 38, 0.28);
+  padding: 3.5rem 1.25rem 2.75rem;
+}
+
+.sanctuary-footer-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.footer-top {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  justify-content: space-between;
+}
+
+.footer-eyebrow {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: var(--accent-dramatic);
+}
+
+.footer-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--text-primary);
+}
+
+.footer-tagline {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.footer-link {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color var(--transition-ui);
+}
+
+.footer-link:hover {
+  color: var(--accent-dramatic);
+}
+
+.footer-divider {
+  position: relative;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(181, 18, 38, 0.55), transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.footer-divider-diamond {
+  padding: 0 0.75rem;
+  background: var(--bg-void);
+  color: var(--accent-dramatic);
+  font-size: 0.65rem;
+}
+
+.footer-credits {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.footer-credit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.footer-credit-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.footer-credit-value {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .sanctuary-footer {
+    padding: 4rem 2.75rem 3rem;
+  }
+
+  .footer-top {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .footer-credits {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}

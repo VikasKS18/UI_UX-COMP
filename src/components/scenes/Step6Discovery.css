@@ -1,0 +1,326 @@
+/* ==========================================================================
+   STEP 7 — THE LAST PLACE THAT REMAINED: CINEMATIC LIBRARY DISCOVERY
+   Visual direction strictly derived from the uploaded storm/flooded city reference:
+   Storm-slate sky, cold pouring rain, murky teal floodwater reflections,
+   warm amber lantern/window glows & crimson sign accents.
+   ONLY permitted text: "BUT ONE PLACE REMAINED".
+   ========================================================================== */
+
+.discovery-chapter {
+  position: relative;
+  width: 100%;
+  z-index: 12;
+  isolation: isolate;
+  overflow-x: clip;
+  --storm-flash: 0;
+}
+
+.discovery-pinned-stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 640px;
+  overflow: hidden;
+  background: #0d161c;
+}
+
+/* Deep Storm-Blue/Slate Atmospheric Sky Backdrop */
+.discovery-storm-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(
+      ellipse 72% 48% at 54% 28%,
+      rgba(116, 152, 174, calc(0.28 + var(--storm-flash) * 0.38)) 0%,
+      rgba(36, 54, 66, 0.42) 52%,
+      transparent 82%
+    ),
+    linear-gradient(
+      to bottom,
+      #101920 0%,
+      #1d2e39 34%,
+      #344c5b 60%,
+      #142129 66%,
+      #0c141a 100%
+    );
+}
+
+.discovery-sky-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Floodwater Ocean Floor Blending From Horizon Line Downward */
+.discovery-flood-water {
+  position: absolute;
+  left: -8%;
+  right: -8%;
+  top: 59%;
+  bottom: -14%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(40, 62, 74, 0.72) 0%,
+    rgba(22, 36, 45, 0.92) 34%,
+    rgba(12, 20, 26, 0.98) 100%
+  );
+  border-top: 1px solid rgba(176, 208, 224, 0.24);
+}
+
+.discovery-horizon-layer,
+.discovery-library-wrap,
+.discovery-ruins-layer,
+.discovery-cables-layer,
+.discovery-foreground-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.discovery-horizon-layer {
+  z-index: 3;
+}
+
+.discovery-library-wrap {
+  z-index: 5;
+  filter: drop-shadow(0 0 28px rgba(10, 18, 24, 0.85))
+    brightness(calc(1 + var(--storm-flash) * 0.36));
+}
+
+.discovery-ruins-layer {
+  z-index: 6;
+  filter: brightness(calc(1 + var(--storm-flash) * 0.28));
+}
+
+.discovery-cables-layer {
+  z-index: 7;
+  animation: cableSway 6.5s ease-in-out infinite;
+}
+
+.discovery-weather-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.discovery-mist-band {
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: 48%;
+  height: 26%;
+  z-index: 9;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 50%,
+    rgba(164, 196, 212, 0.22) 0%,
+    rgba(52, 76, 90, 0.14) 55%,
+    transparent 85%
+  );
+  filter: blur(18px);
+  animation: mistDrift 16s ease-in-out infinite alternate;
+}
+
+.discovery-foreground-layer {
+  z-index: 10;
+}
+
+.discovery-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Warm Threshold Glow Focusing on Wooden Doors at Final Approach */
+.discovery-door-approach-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(
+      ellipse 34% 44% at 50% 60%,
+      rgba(255, 208, 124, 0.18) 0%,
+      rgba(218, 130, 46, 0.08) 46%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 95% 95% at 50% 52%,
+      transparent 48%,
+      rgba(10, 16, 20, 0.72) 100%
+    );
+}
+
+/* ONLY PERMITTED VISIBLE TEXT IN STEP 7 */
+.discovery-text-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 14;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.5rem;
+  pointer-events: none;
+}
+
+.discovery-sole-text {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.4vw, 3.85rem);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.25;
+  color: #f3efe6;
+  text-shadow:
+    0 0 36px rgba(255, 208, 130, 0.38),
+    0 6px 32px rgba(8, 14, 18, 0.96);
+  opacity: 0;
+}
+
+.discovery-scroll-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 1.35rem;
+  transform: translateX(-50%);
+  z-index: 15;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(218, 232, 240, 0.72);
+  text-shadow: 0 2px 10px rgba(8, 14, 18, 0.92);
+  pointer-events: none;
+  animation: scrollHintFloat 2.2s ease-in-out infinite;
+}
+
+@keyframes scrollHintFloat {
+  0%,
+  100% {
+    transform: translate(-50%, 0px);
+  }
+  50% {
+    transform: translate(-50%, 4px);
+  }
+}
+
+/* Opening Blackout Veil From Step 6 -> Aerial Flood Reveal */
+.discovery-entry-dark {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  background: #080808;
+  pointer-events: none;
+}
+
+/* Full-Screen Flashing Red & White Light Upon Door Opening & Zoom In */
+.discovery-portal-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 52%,
+    #ffffff 0%,
+    #e02035 45%,
+    #080808 100%
+  );
+  animation: doorPortalStrobe 0.22s steps(2, end) infinite;
+}
+
+@keyframes doorPortalStrobe {
+  0% {
+    background: radial-gradient(
+      circle at 50% 52%,
+      #ffffff 0%,
+      rgba(255, 255, 255, 0.92) 42%,
+      rgba(224, 32, 53, 0.95) 85%,
+      #b51226 100%
+    );
+  }
+  50% {
+    background: radial-gradient(
+      circle at 50% 52%,
+      #e02035 0%,
+      #ffffff 48%,
+      rgba(224, 32, 53, 0.98) 90%,
+      #080808 100%
+    );
+  }
+  100% {
+    background: radial-gradient(
+      circle at 50% 52%,
+      #ffffff 0%,
+      #ffffff 55%,
+      #e02035 100%
+    );
+  }
+}
+
+@keyframes cableSway {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(4px) rotate(0.35deg);
+  }
+}
+
+@keyframes mistDrift {
+  0% {
+    transform: translateX(-3.5%);
+  }
+  100% {
+    transform: translateX(3.5%);
+  }
+}
+
+/* Reduced Motion Safe Layout */
+.discovery-chapter--reduced .discovery-entry-dark {
+  display: none;
+}
+
+.discovery-chapter--reduced .discovery-sole-text {
+  opacity: 1;
+}
+
+@media (max-width: 767px) {
+  .discovery-pinned-stage {
+    min-height: 0;
+    height: 100svh;
+  }
+
+  .discovery-foreground-layer .discovery-svg {
+    transform: translateX(10%) scale(0.88);
+    transform-origin: left bottom;
+  }
+
+  .discovery-sole-text {
+    font-size: clamp(1.35rem, 6.5vw, 2.2rem);
+    letter-spacing: 0.14em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discovery-cables-layer,
+  .discovery-mist-band,
+  .discovery-portal-flash {
+    animation: none !important;
+  }
+}

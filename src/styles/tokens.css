@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Permanent Red & Black Visual Identity — THE LAST HUMAN LIBRARY
+   ========================================================================== */
+
+:root {
+  /* Official 6-Color Palette */
+  --color-midnight: #080808;
+  --color-crimson: #b51226;
+  --color-blood: #e02035;
+  --color-charcoal: #1b1b1f;
+  --color-silver: #bfc3c9;
+  --color-soft-white: #f2f0ed;
+
+  /* Semantic Surface & Accent Mappings */
+  --bg-void: #080808;
+  --bg-charcoal: #1b1b1f;
+  --bg-surface: #1b1b1f;
+
+  --accent-primary: #b51226;
+  --accent-dramatic: #e02035;
+  --accent-aura: rgba(181, 18, 38, 0.22);
+  --accent-border: rgba(181, 18, 38, 0.34);
+  --accent-border-strong: rgba(224, 32, 53, 0.72);
+
+  /* Typography & Ink */
+  --text-primary: #f2f0ed;
+  --text-secondary: #bfc3c9;
+  --text-muted: rgba(191, 195, 201, 0.56);
+
+  /* Typography Families */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-multilingual: 'Cormorant Garamond', 'Noto Sans Kannada', 'Noto Sans Devanagari', 'Noto Sans Tamil', 'Noto Sans JP', 'Noto Sans Arabic', serif;
+
+  /* Type Scale */
+  --text-hero: clamp(2.5rem, 6vw, 5.25rem);
+  --text-scene: clamp(1.9rem, 4vw, 3.5rem);
+  --text-poetic: clamp(1.0625rem, 1.7vw, 1.4rem);
+  --text-body: clamp(0.95rem, 1.05vw, 1.05rem);
+  --text-micro: 0.72rem;
+
+  /* Spatial Rhythm */
+  --hud-height: 64px;
+  --radius-sharp: 2px;
+  --radius-card: 4px;
+
+  /* Motion Timing */
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-ui: 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}

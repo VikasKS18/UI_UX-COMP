@@ -1,0 +1,397 @@
+/* ==========================================================================
+   RETRO CRT TELEVISION TRANSITION & HISTORICAL ARCHIVE COLLECTION SCREEN
+   Permanent Red & Black identity; Blue CRT appears strictly during transition.
+   ========================================================================== */
+
+.retro-archive-root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.retro-hall-dimmer {
+  position: fixed;
+  inset: 0;
+  background: #080808;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  pointer-events: none;
+}
+
+.retro-archive-root--powering .retro-hall-dimmer,
+.retro-archive-root--crt-blue .retro-hall-dimmer,
+.retro-archive-root--collection .retro-hall-dimmer {
+  opacity: 0.96;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   SPECIAL RETRO BLUE TELEVISION TRANSITION (ONLY DURING TRANSITION)
+   ========================================================================== */
+.crt-blue-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 102;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at center,
+    #0f3b8c 0%,
+    #08245c 48%,
+    #030f2b 88%,
+    #020816 100%
+  );
+  animation: crtFlicker 140ms infinite alternate, crtPowerOn 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.crt-static-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.06) 0px,
+    rgba(255, 255, 255, 0.06) 1px,
+    rgba(0, 0, 0, 0.36) 2px,
+    rgba(0, 0, 0, 0.36) 4px
+  );
+}
+
+.crt-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 110px rgba(0, 0, 0, 0.85),
+    inset 0 0 36px rgba(100, 170, 255, 0.22);
+}
+
+.crt-signal-frame {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  max-width: 680px;
+  padding: 2rem 1.5rem;
+  animation: crtJitter 900ms steps(2, end) infinite;
+}
+
+.crt-channel-tag {
+  margin: 0 0 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.26em;
+  color: rgba(196, 224, 255, 0.78);
+}
+
+.crt-retrieving-msg {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: clamp(1.1rem, 2.8vw, 1.85rem);
+  letter-spacing: 0.2em;
+  color: #e8f2ff;
+  text-shadow:
+    0 0 18px rgba(120, 185, 255, 0.85),
+    2px 0 0 rgba(255, 90, 90, 0.45),
+    -2px 0 0 rgba(80, 220, 255, 0.45);
+}
+
+.crt-target-name {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.22em;
+  color: rgba(215, 234, 255, 0.88);
+}
+
+@keyframes crtPowerOn {
+  0% {
+    transform: scaleY(0.02) scaleX(0.35);
+    filter: brightness(2.2);
+  }
+  55% {
+    transform: scaleY(0.05) scaleX(1);
+  }
+  100% {
+    transform: scaleY(1) scaleX(1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes crtFlicker {
+  0% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes crtJitter {
+  0%,
+  92%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  94% {
+    transform: translate3d(-3px, 1px, 0) skewX(1.5deg);
+  }
+  97% {
+    transform: translate3d(3px, -1px, 0) skewX(-1deg);
+  }
+}
+
+/* ==========================================================================
+   HISTORICAL COLLECTION ARCHIVE SCREEN (RED & BLACK IDENTITY)
+   ========================================================================== */
+.archive-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 103;
+  overflow-y: auto;
+  background: radial-gradient(
+    ellipse 80% 55% at 50% 10%,
+    rgba(181, 18, 38, 0.12) 0%,
+    rgba(8, 8, 8, 0.98) 65%
+  );
+  background-color: var(--bg-void);
+  animation: archiveFadeIn 420ms var(--ease-cinematic);
+}
+
+@keyframes archiveFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.archive-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  background: rgba(8, 8, 8, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(181, 18, 38, 0.28);
+}
+
+.archive-back-btn {
+  min-height: 40px;
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--accent-border-strong);
+  border-radius: var(--radius-sharp);
+  background: rgba(181, 18, 38, 0.16);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  transition: background-color var(--transition-ui), box-shadow var(--transition-ui);
+}
+
+.archive-back-btn:hover {
+  background: rgba(224, 32, 53, 0.28);
+  box-shadow: 0 0 20px rgba(224, 32, 53, 0.28);
+}
+
+.archive-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.archive-sound-btn {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid rgba(191, 195, 201, 0.26);
+  border-radius: var(--radius-sharp);
+  background: rgba(27, 27, 31, 0.78);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  transition: border-color var(--transition-ui), color var(--transition-ui);
+}
+
+.archive-sound-btn--on {
+  border-color: var(--accent-dramatic);
+  color: var(--text-primary);
+}
+
+.archive-content {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 4.5rem;
+}
+
+.archive-header-block {
+  margin-bottom: 2.25rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(181, 18, 38, 0.24);
+}
+
+.archive-meta-tag {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.24em;
+  color: var(--accent-dramatic);
+}
+
+.archive-title {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4.6vw, 3.85rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: 0.04em;
+  color: var(--text-primary);
+}
+
+.archive-subtitle {
+  margin: 0;
+  max-width: 56ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+  color: var(--text-secondary);
+}
+
+.archive-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2.25rem;
+  align-items: start;
+}
+
+.archive-plate-frame {
+  margin: 0;
+  border: 1px solid rgba(191, 195, 201, 0.24);
+  border-radius: var(--radius-sharp);
+  background: var(--bg-charcoal);
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+}
+
+.archive-plate-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.archive-plate-caption {
+  padding: 0.65rem 0.9rem;
+  border-top: 1px solid rgba(181, 18, 38, 0.22);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.18em;
+  color: var(--text-secondary);
+}
+
+.archive-timeline-label {
+  margin: 0 0 1.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
+  color: var(--accent-dramatic);
+}
+
+.archive-timeline-list {
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  list-style: none;
+  border-left: 1px solid rgba(181, 18, 38, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.archive-entry {
+  position: relative;
+  padding: 1rem 1.15rem;
+  background: rgba(27, 27, 31, 0.72);
+  border: 1px solid rgba(191, 195, 201, 0.14);
+  border-radius: var(--radius-sharp);
+}
+
+.archive-entry::before {
+  content: '';
+  position: absolute;
+  left: -1.6rem;
+  top: 1.35rem;
+  width: 9px;
+  height: 9px;
+  background: var(--accent-dramatic);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px rgba(224, 32, 53, 0.75);
+}
+
+.archive-entry-date {
+  display: inline-block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  color: var(--accent-dramatic);
+}
+
+.archive-entry-heading {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.archive-entry-detail {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+@media (min-width: 768px) {
+  .archive-topbar {
+    padding: 1rem 2.75rem;
+  }
+
+  .archive-content {
+    padding: 3rem 2.75rem 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .archive-layout-grid {
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 3rem;
+  }
+
+  .archive-visual-col {
+    position: sticky;
+    top: 5.5rem;
+  }
+}
