@@ -74,6 +74,69 @@
 }
 
 /* Redesigned Sleek Audio Capsule Tab (Matches Compact MENU Size) */
+.hud-music-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.hud-music-tip {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 62;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffe5ad;
+  text-shadow:
+    0 0 10px rgba(224, 32, 53, 0.95),
+    0 0 20px rgba(255, 210, 125, 0.72),
+    0 2px 6px rgba(0, 0, 0, 0.98);
+  pointer-events: none;
+  white-space: nowrap;
+  animation: hudTipPulseGlow 1.6s ease-in-out infinite alternate;
+}
+
+.hud-music-tip-arrow {
+  font-size: 1em;
+  font-weight: 700;
+  color: #ff5263;
+  text-shadow:
+    0 0 10px rgba(255, 72, 92, 0.98),
+    0 0 18px rgba(255, 210, 125, 0.85);
+  animation: hudTipArrow 0.72s ease-in-out infinite alternate;
+}
+
+@keyframes hudTipPulseGlow {
+  from {
+    opacity: 0.78;
+    transform: translate(-50%, 1px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -1px);
+  }
+}
+
+@keyframes hudTipArrow {
+  from {
+    transform: translateY(1.5px);
+  }
+  to {
+    transform: translateY(-2.5px);
+  }
+}
+
 .hud-music-btn {
   position: relative;
   display: inline-flex;

@@ -13,7 +13,7 @@ export function Step1HeroWorld({ onReplaySequence }) {
 
   const reducedMotion = useReducedMotion();
   const tier = useResponsiveTier();
-  const { setStoryStage, isPlaying } = useCinematicMusic();
+  const { setStoryStage } = useCinematicMusic();
 
   // Shared animation progress read by the Canvas 2D loop at 60fps
   const animStateRef = useRef({
@@ -371,7 +371,6 @@ export function Step1HeroWorld({ onReplaySequence }) {
       timelineRef.current = tl;
 
       gsap.set('.hero-fog', { opacity: 0 });
-      gsap.set('.hero-audio-tip', { opacity: 0, y: 6 });
       gsap.set('.hero-figure-wrap', { opacity: 0, scale: 0.96 });
       gsap.set('.hero-figure-aura', { opacity: 0 });
       gsap.set('.hero-figure-svg--lit', { clipPath: 'inset(100% 0 0 0)' });
@@ -391,12 +390,10 @@ export function Step1HeroWorld({ onReplaySequence }) {
       gsap.set('.hero-cta-wrap', { opacity: 0, y: 14 });
       gsap.set('.hero-skip-btn', { opacity: 0.78 });
 
-      // 1-2. Dark screen -> Suggest music -> fog & silhouette emerge -> clear prompt before feet light
-      tl.to('.hero-audio-tip', { opacity: 1, y: 0, duration: 0.45, ease: 'power2.out' }, 0.12)
-        .to('.hero-fog', { opacity: 1, duration: 1.2 }, 0.25)
+      // 1-2. Dark screen -> fog & silhouette emerge
+      tl.to('.hero-fog', { opacity: 1, duration: 1.2 }, 0.25)
         .call(() => setStoryStage('silhouette'), null, 0.8)
         .to('.hero-figure-wrap', { opacity: 1, scale: 1, duration: 1.4, ease: 'power2.out' }, 0.8)
-        .to('.hero-audio-tip', { opacity: 0, y: -6, duration: 0.35, ease: 'power2.in' }, 1.62)
 
         // 3-5. Slower, deliberate upward energy flow from feet to head (4.1s travel)
         .call(() => {
@@ -658,14 +655,6 @@ export function Step1HeroWorld({ onReplaySequence }) {
           <span className="sci-formula sci-formula--4">S = k · ln W</span>
         </div>
       </div>
-
-      {!reducedMotion && !isPlaying && (
-        <div className="hero-audio-tip" aria-live="polite">
-          <span className="hero-audio-tip-dot" aria-hidden="true">♪</span>
-          <span>Enable Music above for a better experience</span>
-          <span className="hero-audio-tip-arrow" aria-hidden="true">↑</span>
-        </div>
-      )}
 
       {activeBeatLabel && (
         <div className="hero-beat-indicator" aria-hidden="true">

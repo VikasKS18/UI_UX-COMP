@@ -724,7 +724,7 @@
    ========================================================================== */
 @media (min-width: 768px) {
   .library-camera-stage {
-    padding: calc(var(--hud-height) + 1.35rem) 2.75rem 2.25rem;
+    padding: calc(var(--hud-height) + 1.95rem) 2.75rem 2.25rem;
     height: 100svh;
     min-height: 660px;
   }

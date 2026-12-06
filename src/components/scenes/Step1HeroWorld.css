@@ -359,53 +359,6 @@
   white-space: nowrap;
 }
 
-/* Pre-Flow Audio Suggestion Message */
-.hero-audio-tip {
-  position: absolute;
-  top: calc(var(--hud-height) + 0.7rem);
-  right: 1rem;
-  z-index: 22;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.78rem;
-  border: 1px solid rgba(224, 32, 53, 0.68);
-  border-radius: 999px;
-  background: rgba(18, 18, 22, 0.88);
-  box-shadow: 0 0 22px rgba(224, 32, 53, 0.28);
-  font-family: var(--font-mono);
-  font-size: clamp(0.56rem, 2.2vw, 0.64rem);
-  letter-spacing: 0.1em;
-  color: var(--text-primary);
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-.hero-audio-tip-dot {
-  color: var(--accent-dramatic);
-  text-shadow: 0 0 10px rgba(224, 32, 53, 0.9);
-}
-
-.hero-audio-tip-arrow {
-  color: var(--accent-dramatic);
-  animation: heroTipArrow 0.9s ease-in-out infinite alternate;
-}
-
-@keyframes heroTipArrow {
-  from {
-    transform: translateY(1px);
-  }
-  to {
-    transform: translateY(-2px);
-  }
-}
-
-@media (min-width: 768px) {
-  .hero-audio-tip {
-    right: 2.75rem;
-  }
-}
-
 /* Main Title, Subtitle & CTA Reveal */
 .hero-title-scrim {
   position: absolute;

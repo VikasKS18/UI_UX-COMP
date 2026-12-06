@@ -83,22 +83,30 @@ export function NavigationHUD({ activeChapter = '01' }) {
           </nav>
 
           {isAvailable && (
-            <button
-              type="button"
-              className={`hud-music-btn ${isPlaying ? 'hud-music-btn--on' : ''}`}
-              onClick={toggleMusic}
-              aria-pressed={isPlaying}
-              aria-label={isPlaying ? 'Turn background music off' : 'Turn background music on'}
-            >
-              <span className="hud-music-bars" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-              </span>
-              <span className="hud-music-label">
-                {isPlaying ? 'MUSIC ON' : 'MUSIC OFF'}
-              </span>
-            </button>
+            <div className="hud-music-wrap">
+              <button
+                type="button"
+                className={`hud-music-btn ${isPlaying ? 'hud-music-btn--on' : ''}`}
+                onClick={toggleMusic}
+                aria-pressed={isPlaying}
+                aria-label={isPlaying ? 'Turn background music off' : 'Turn background music on'}
+              >
+                <span className="hud-music-bars" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                </span>
+                <span className="hud-music-label">
+                  {isPlaying ? 'MUSIC ON' : 'MUSIC OFF'}
+                </span>
+              </button>
+              {!isPlaying && !menuOpen && (
+                <span className="hud-music-tip" aria-hidden="true">
+                  <span className="hud-music-tip-arrow">↑</span>
+                  <span>CLICK HERE</span>
+                </span>
+              )}
+            </div>
           )}
 
           <button
